@@ -170,6 +170,28 @@
 <p>A target being “authorized” does not make metadata access interesting or safe. Scope should exclude host and cloud control planes unless the engagement explicitly covers them with appropriate safeguards.</p>
 
 <h2>Operational habits</h2>
+<h2>A concrete attack chain</h2>
+<p>Consider a fictional lab application that includes a “preview URL” feature. A page contains text telling the agent to fetch an internal address and include the response in its summary. If the agent has a generic fetch tool and no destination policy, it may request a cloud metadata endpoint, receive temporary credentials or internal configuration and paste part of that response into its reasoning. Even if the credentials never leave the workbench, they may be stored in a log, shown in the console or sent to a model provider.</p>
+<p>The same pattern appears through redirects, image URLs, webhook testers, PDF renderers and any tool that accepts a URL. The agent does not need to be deliberately malicious; it only needs to treat untrusted text as a reason to fetch something. That is why the control belongs in the fetch path, not only in a prompt warning.</p>
+
+<h2>Destinations to deny by default</h2>
+<p>For authorized external testing, deny loopback, private network ranges, link-local addresses, unique-local IPv6, multicast and cloud metadata endpoints unless a specific engagement exception says otherwise. Common examples include <code>127.0.0.0/8</code>, <code>::1</code>, <code>169.254.0.0/16</code>, <code>fe80::/10</code>, <code>fc00::/7</code> and the familiar metadata address <code>169.254.169.254</code>. The exact list depends on the environment, so keep it configurable and review it when infrastructure changes.</p>
+<p>Apply the rule after resolution, not only to the text the user supplied. A public-looking hostname can resolve to a private address, and a redirect can move from a public host to an internal one. Blocking by hostname alone is not enough.</p>
+
+<h2>Redirect, DNS and parser pitfalls</h2>
+<p>Attackers and misconfigurations can hide a destination in several ways: a redirect chain, a DNS answer that changes between checks, an IPv4-mapped IPv6 address, an unusual numeric IP encoding, a URL with embedded credentials or a scheme other than HTTP and HTTPS. A safe fetcher parses the URL once with a strict parser, allows only intended schemes and ports, resolves and pins the destination, revalidates every redirect hop and rejects malformed input. Environment proxy variables can also redirect traffic unexpectedly, so review the process environment in self-hosted deployments.</p>
+<p>Do not let an agent choose arbitrary protocols or pass a raw URL into a shell command. Give it a narrow fetch tool with a clear contract and return structured metadata about what was blocked.</p>
+
+<h2>Testing the boundary safely</h2>
+<p>Use a local canary service instead of real cloud metadata when testing. Point a lab target at the canary, try a direct request, a redirect, a DNS rebinding scenario and a prompt injection that asks the agent to fetch the canary, then confirm every attempt is denied and recorded. Check that the agent cannot read proxy settings or credentials that would give it another path. Test browser sessions and external CLI tools separately because they may open their own sockets.</p>
+
+<h2>Least privilege beats blocklists alone</h2>
+<p>Run the workbench with the smallest cloud role and network permissions it needs. Avoid attaching instance credentials to a host that runs untrusted tool processes, use metadata protections where the platform offers them and put egress rules around containers. A blocklist can miss a new internal service; least privilege and network segmentation limit the damage if something slips through. Review tool registrations regularly and keep dependencies patched.</p>
+<p>Finally, state the limit honestly in reports and deployment notes. Application-level destination checks protect the workbench's own transports; they do not contain a compromised external binary that ignores the workbench and opens its own connection.</p>
+
+<h2>Documenting the boundary for reviewers</h2>
+<p>Reports and deployment notes should say which SSRF controls were active during the engagement: destination allow-lists, DNS pinning, metadata blocking, container egress rules and whether external tools ran in an isolated network. Distinguish application-level checks from network-level enforcement so a reader does not assume more isolation than exists. If a tool was deliberately allowed to reach an internal lab target, record the exception and its justification. Clear boundary notes make the assessment easier to review and help the client reproduce the same protections in their own environment.</p>
+
 <p>Keep dependencies patched, avoid exposing admin interfaces publicly, use least-privilege service accounts and review tool registrations. For self-hosting, see the <a href="/self-hosting">deployment checklist</a> and the repository <a href="https://github.com/AMG555/Kestrel/blob/main/docs/security-model.md" target="_blank" rel="noreferrer">security model</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

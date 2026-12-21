@@ -171,6 +171,35 @@
 <h2>Why it matters for clients</h2>
 <p>Clients care about whether a finding is reproducible, not how eloquent the summary sounds. Deterministic checks, provenance gates, content hashes and an audit trail give reviewers more to work with than a narrative alone.</p>
 
+<h2>Deterministic checks versus model judgment</h2>
+<p>Language models are useful for proposing hypotheses and reading messy output, but they can also rationalize a false positive. A non-LLM verification oracle adds a deterministic check for classes of findings where the expected observation can be expressed as code: replay a request, compare two identities' responses, check a header or schema condition, confirm a status code or verify a file hash. The oracle does not need to understand the whole engagement; it only needs to test a narrow, well-defined proposition and record what it observed.</p>
+<p>Kestrel supports a class-aware verification oracle where configured. It is not a universal proof engine. Treat its result as another piece of evidence with a recorded rule or check version, not as an infallible judge.</p>
+
+<h2>Designing oracle checks safely</h2>
+<p>Every check must stay inside the engagement scope and respect rate limits and test windows. Prefer low-impact, idempotent probes and avoid checks that could modify or delete client data unless explicitly authorized. Reuse captured sessions carefully and handle expiry honestly: an expired session should produce a skipped or inconclusive result, not a false negative. Store the oracle's probe output and the rule identifier with the finding so a reviewer can inspect what was tested.</p>
+<p>Make the outcome vocabulary explicit: passed, failed, blocked, skipped and inconclusive are different states. Collapsing them into true or false makes reports look more certain than they are.</p>
+
+<h2>False positives and false negatives</h2>
+<p>An oracle can be wrong if its assumptions do not match the application. A response comparison may miss a subtle leak, a header check may pass because of a proxy and a replay may fail because the test data changed. Record the check version, review unexpected results and avoid automatically upgrading severity based on one probe. When the oracle cannot reach a confident result, keep the finding unverified and let a human decide whether more testing is warranted.</p>
+
+<h2>Working with the provenance gate</h2>
+<p>The provenance gate and the oracle complement each other. The gate limits high and critical claims that rely only on blocked, skipped, source-only or configuration-only validation. The oracle can help move a class-aware finding toward a stronger proof state when its captured probe supports the claim. Neither replaces human review for high-impact conclusions. Keep proof strength, finding status and severity separate in the report so readers can see exactly what was verified.</p>
+
+<h2>A practical workflow</h2>
+<ol>
+  <li>Capture the original observation and bind it to the finding.</li>
+  <li>Classify the finding and identify whether a deterministic check applies.</li>
+  <li>Run the check inside scope, storing its probe output and rule version.</li>
+  <li>Record passed, failed, blocked, skipped or inconclusive without overwriting the original evidence.</li>
+  <li>Have a human review high-impact findings and document any disagreement with the oracle.</li>
+</ol>
+
+<h2>Why clients benefit</h2>
+<p>Clients rarely want to trust a model's confidence score. They want to know what was tested, what was observed and whether the conclusion can be checked. A deterministic oracle with inspectable output and honest coverage limits makes that conversation easier and reduces the chance that a plausible-sounding finding wastes remediation time.</p>
+
+<h2>Measuring whether the oracle adds value</h2>
+<p>Track how often a deterministic check changes a finding's proof state, how often it is inconclusive and where its result disagrees with a human reviewer. A high inconclusive rate may mean the checks are poorly matched to the application or the test environment is unstable. A disagreement is not automatically a failure; it is a prompt to inspect the rule, the evidence and the assumptions. Over time, these measures show which oracle checks are trustworthy enough to rely on and which need redesign.</p>
+
 <p>Read about <a href="/features">evidence-bound findings</a> and <a href="/use-cases">use cases</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

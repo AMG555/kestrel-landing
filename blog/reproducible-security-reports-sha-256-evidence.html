@@ -171,6 +171,27 @@
   <li>Preserve originals when adding retests.</li>
 </ol>
 
+<h2>A reproducibility walkthrough</h2>
+<p>Suppose a report includes a finding that an endpoint returned another user's record. The canonical record identifies the finding, the execution that produced it and the stored response artifact. A SHA-256 hash was computed over the artifact when it was captured and recorded beside the finding. When a reviewer opens the report later, they can retrieve the artifact, recompute the hash and compare it with the recorded value. On export, the workbench re-hashes the evidence so accidental edits or storage corruption are caught before a new PDF or SARIF file is produced.</p>
+<p>If the recomputed hash does not match, stop and investigate before relying on the report. Preserve the current files, compare against backups or audit checkpoints and determine whether the change was an authorized redaction, a storage fault or tampering. Do not simply update the hash to match the new file.</p>
+
+<h2>Keep raw evidence separate from interpretation</h2>
+<p>Raw tool output and captured responses should remain immutable artifacts. Human notes, model summaries, severity decisions and remediation text are annotations that reference the artifact; they should not rewrite it. This separation lets a reviewer disagree with the interpretation without losing the observation. Store tool versions, model configuration, timestamps with timezone and the scope version alongside the run so another person understands the context in which the artifact was captured.</p>
+<p>Hashing proves the bytes match, not that the tool was correct or that the target was truly the client's system. Reproducibility comes from the combination of immutable evidence, recorded context, deterministic checks and an audit trail.</p>
+
+<h2>Storage and retention practices</h2>
+<p>Use access-controlled storage and encrypted backups, and keep the database and evidence artifacts backed up together so references do not dangle. Test a restore on a separate host before an incident. If you export evidence to a client or archive, include the hash manifest and enough metadata to verify it later. For long-lived engagements, check that hash algorithms and file formats remain documented so a future reader is not guessing how the value was produced.</p>
+<p>Be careful with compression and transcoding. Re-encoding an image or normalizing line endings changes the bytes and therefore the hash. Keep the original artifact and, if a derivative is needed, store it as a separate artifact with its own hash and a note describing the transformation.</p>
+
+<h2>Retests and redaction</h2>
+<p>Retests append new executions and findings rather than replacing the original evidence. A reviewer can see what was observed before remediation, what changed and who verified it. If a client deliverable requires redaction, create a redacted artifact with its own hash, record the transformation and preserve the original under restricted access. The report should make clear which hash belongs to which artifact.</p>
+
+<h2>What can go wrong</h2>
+<p>Common failures include attaching the wrong artifact to a finding, hashing a truncated log, copying a hash from a different execution, changing a file after hashing and forgetting to include the artifact in backups. A short verification step before delivery catches most of them: confirm every accepted finding has a matching artifact, re-hash on export, compare the report's identifiers with the canonical record and archive the hash manifest with the deliverable.</p>
+
+<h2>Helping a client verify a deliverable</h2>
+<p>A report can include a short verification note explaining how evidence hashes are produced and how a client can check an exported artifact without access to the live workbench. Provide the hash manifest or a signed export reference and explain that hashes confirm integrity rather than truth. If a client requests an independent check, give them a read-only copy of the relevant artifact and the recorded hash, then let them compare the values. That simple step builds confidence without exposing the rest of the engagement database.</p>
+
 <p>Read about <a href="/features">evidence-bound findings and canonical reports</a> in Kestrel.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

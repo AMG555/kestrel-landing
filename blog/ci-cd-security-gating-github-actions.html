@@ -171,6 +171,36 @@
 <h2>Operational cautions</h2>
 <p>Do not run broad active scans against production targets as an unconditional pull-request step. Confirm authorization, rate limits and test windows. Use self-hosted or protected runners for sensitive evidence and avoid exposing model credentials or API keys in logs.</p>
 
+<h2>Designing the gate policy</h2>
+<p>A gate needs a written policy before it needs a workflow file. Decide which severities fail, whether proof strength matters and what happens when a run is incomplete. For example, a team might fail on verified high or critical findings with captured evidence, warn on unverified claims that need review and fail or require an approved override for incomplete assessments. Whatever the policy is, encode it explicitly and show the reason in the check output so developers understand why a build stopped.</p>
+<p>Review the policy regularly. A threshold that blocks every pull request quickly gets bypassed; a threshold that never blocks anything provides no protection. Keep an audit trail of overrides and who approved them.</p>
+
+<h2>Permissions and fork pull requests</h2>
+<p>CI jobs that touch security evidence need least privilege. Give the workflow only the permissions it needs, such as reading repository contents, uploading artifacts and writing code-scanning results where appropriate. Store model keys, Kestrel credentials and tool tokens in protected secrets or environment-scoped secrets rather than repository-wide variables. Be especially careful with pull requests from forks: untrusted code should not receive production secrets or access to an internal workbench. Use protected environments or manual approval where needed, and avoid unsafe pull-request target patterns that expose secrets to attacker-controlled code.</p>
+<p>Pin third-party actions to reviewed versions or commit SHAs and keep the workflow file itself under code review.</p>
+
+<h2>Runner and network placement</h2>
+<p>If the pipeline needs to reach an internal workbench or staging target, use a self-hosted or protected runner placed on the appropriate network segment. Apply the same scope and egress rules as interactive use; a CI runner should not become an unrestricted tunnel into production. Prefer ephemeral runners so workspace artifacts, credentials and captured evidence do not linger between jobs. Clean up sensitive files after upload and set an artifact retention period that matches your obligations.</p>
+
+<h2>Handling failures and retries</h2>
+<p>Distinguish transient infrastructure failures from security outcomes. A network timeout or model server outage may justify a retry, but retrying until an incomplete assessment happens to look clean is not acceptable. Preserve the failure reason, notify the right owner and require an explicit decision to proceed. Use baseline or diff-scope features to focus on new or changed areas, but remember that diff-scope does not widen authorization; targets still need to be inside the approved engagement scope.</p>
+
+<h2>A minimal workflow outline</h2>
+<pre><code>permissions:
+  contents: read
+  security-events: write
+
+steps:
+  # 1. Check out the reviewed revision and configure the approved environment.
+  # 2. Run or retrieve the authorized Kestrel assessment.
+  # 3. Export canonical report + SARIF and upload artifacts.
+  # 4. Invoke the Kestrel composite action to report and gate on policy.
+  # 5. Record the outcome, evidence references and retest status.</code></pre>
+<p>The exact step names and inputs depend on your deployment. Keep credentials out of logs, validate the SARIF in the consumer you use and make sure an incomplete run cannot pass silently. A good gate helps developers see what changed, why it matters and where the evidence lives without turning the pipeline into a source of secret leakage or alert fatigue.</p>
+
+<h2>Rolling out the gate gradually</h2>
+<p>Start in report-only mode on a small set of authorized targets so developers can see the output without blocking work. Fix noisy rules, confirm that incomplete runs and blocked checks are visible and document the override process. Then enable gating for the highest-confidence policy, such as verified high-severity findings with captured evidence, and expand from there. Revisit thresholds after a few sprints and keep a feedback path so developers can challenge false positives with evidence rather than simply disabling the job.</p>
+
 <p>See the <a href="/self-hosting">self-hosting guide</a> and <a href="/features">features</a> for deployment and reporting details.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

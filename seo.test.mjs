@@ -124,6 +124,16 @@ test('priority articles have in-depth content', () => {
     'hash-chained-audit-trail-security-testing',
     'mcp-tool-federation-security-workbench',
     'prompt-injection-risks-security-agents',
+    'pentest-workbench-vs-scanner-suite',
+    'dns-pinning-security-tooling',
+    'ssrf-cloud-metadata-protection-ai-agents',
+    'writing-scope-yaml-security-tests',
+    'human-in-the-loop-approvals-ai-security',
+    'rbac-approval-workflows-security-workbench',
+    'choosing-security-report-formats-markdown-sarif-stix-cef',
+    'reproducible-security-reports-sha-256-evidence',
+    'non-llm-verification-oracle-findings',
+    'ci-cd-security-gating-github-actions',
   ]
   for (const slug of priority) {
     const html = read(`blog/${slug}.html`)

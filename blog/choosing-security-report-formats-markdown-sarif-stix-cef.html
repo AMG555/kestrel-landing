@@ -169,6 +169,27 @@
   <li>Keep evidence hashes and retest references intact across formats.</li>
 </ul>
 
+<h2>Match the format to the consumer</h2>
+<p>The right format depends on who will read or process the report. A client's security lead usually wants a readable PDF or HTML document with clear impact and remediation. Developers reviewing a change may prefer Markdown in a repository or a SARIF file in a code-scanning dashboard. A SIEM or event pipeline may ingest CEF, while a threat-intelligence team may ask for STIX 2.1. Internal automation and archival often benefit from JSON because it preserves structured fields without presentation markup.</p>
+<p>It helps to write down a short format matrix for each engagement: audience, format, what they will do with it and what must not be included. That prevents a pipeline export from accidentally becoming the client deliverable or a readable report from losing fields that automation needs.</p>
+
+<h2>Preserve the same core facts everywhere</h2>
+<p>No matter the format, keep a stable finding identifier, severity, status, proof strength, affected asset, evidence hash or artifact reference and the run outcome. Markdown and PDF can carry narrative context; SARIF carries rule and location data for code scanning; JSON is the most complete structured representation; CEF and STIX need careful mapping to their schemas. When a target format cannot represent a field, include a reference back to the canonical record rather than dropping the distinction silently.</p>
+<p>Incomplete runs deserve special attention. A machine consumer may see an empty findings array and treat it as success. Include run completeness and named reasons in the export metadata or surrounding artifact so the consumer can tell “no findings” from “did not finish.”</p>
+
+<h2>Redaction without breaking traceability</h2>
+<p>Different audiences may need different redaction levels. A client report might remove session tokens and personal data from screenshots, while the internal evidence store keeps the original artifact under access control. If you create a redacted copy, give it its own hash and record that it was redacted and why; keep the original evidence hash in the restricted record so a reviewer can still trace the chain. Never edit an artifact in place after hashing it and then present the original hash as if it still matched.</p>
+<p>Decide before export what must never appear in logs or model prompts, and check generated reports for leaked credentials or internal hostnames that are outside the client's need to know.</p>
+
+<h2>Validate exports and version the template</h2>
+<p>Machine formats are only useful if the receiving system can parse them. Validate SARIF and STIX against their schemas, test CEF parsing with the actual SIEM connector and confirm that file encoding and line endings are consistent. Keep report template versions and generator metadata with the export so a later reader can reproduce the layout. Avoid hand-editing machine exports; fix the canonical report or exporter and regenerate so every format stays consistent.</p>
+
+<h2>Common mistakes to avoid</h2>
+<p>Exporting before human review, treating a CEF or STIX event as a substitute for the full report, dropping the incomplete-run caveat, using different severities in different formats and forgetting retention or encryption rules are all easy to prevent with a checklist. Choose the smallest set of formats that serves the engagement, document the mapping and keep the canonical record as the source of truth.</p>
+
+<h2>A delivery checklist for mixed formats</h2>
+<p>Before sending multiple formats, confirm that each file came from the same canonical report and that the finding IDs match across PDF, Markdown, JSON and SARIF. Check that severity and status values are consistent, that evidence references resolve and that redacted exports do not reveal hidden metadata. Name files predictably and include the engagement identifier, report version and generation date. Keep the client-facing bundle separate from internal evidence archives so access permissions are easier to manage.</p>
+
 <p>Explore <a href="/use-cases">AppSec and DevSecOps use cases</a> or read the <a href="/features">feature overview</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

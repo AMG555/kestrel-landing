@@ -171,6 +171,34 @@
 <h2>Keep the audit trail useful</h2>
 <p>Record actor identity, timestamps, scope changes and approvals. If an action was blocked because it exceeded scope or lacked approval, retain that fact so reviewers understand why a check was incomplete. A findings-free incomplete run is never silently clean.</p>
 
+<h2>A practical role model</h2>
+<p>Start with the smallest set of roles that matches how your team works. A viewer can read reports and evidence without running tools. An analyst can plan runs and execute approved actions inside scope. An approver can authorize sensitive steps and review high-impact findings. An administrator manages users, configuration and tool registrations but should not automatically be able to hide audit events. In a small team one person may hold multiple roles, but use separate accounts and record which role authorized each action.</p>
+<p>Write the role model down and test it with real tasks. If an analyst cannot complete a normal engagement without an administrator logging in as them, the roles are too narrow. If a viewer can start active scans or change scope, they are too broad.</p>
+
+<h2>Workflow states and transitions</h2>
+<p>Approval workflows are easier to audit when states are explicit. A run moves from planned to running, may wait in an approval-pending state, then proceeds to executed or blocked. A finding moves from observed to accepted or rejected, may be verified by a deterministic check and later receives retest events. Each transition should name who or what performed it and why. A denied action should stay denied unless a new reviewed request is created, rather than being silently retried by the agent.</p>
+<p>State transitions also give the console something honest to show. “Waiting for approval” is different from “blocked by scope” and different from “tool failed.” Keeping those distinct helps a reviewer decide what to do next and keeps incomplete runs from looking clean.</p>
+
+<h2>Illustrative policy table</h2>
+<p>The exact capabilities depend on your deployment, but a policy conversation can start from a table like this:</p>
+<ul>
+  <li><strong>Viewer:</strong> read findings, reports and evidence; no tool execution or configuration changes.</li>
+  <li><strong>Analyst:</strong> create runs, use low-risk tools within scope, submit high-impact actions for approval, accept findings with review rules.</li>
+  <li><strong>Approver:</strong> approve or deny sensitive actions and review gated findings; cannot silently change scope.</li>
+  <li><strong>Administrator:</strong> manage users, model channels and tool registrations; administrative changes are audited.</li>
+</ul>
+<p>Review this table with the people who will use it. A role that sounds reasonable on paper may block a legitimate workflow or grant more access than intended.</p>
+
+<h2>Deploying identity controls safely</h2>
+<p>Kestrel is self-hosted, so the surrounding environment matters. Put the console behind HTTPS and restrict network access to the management network or an authenticating proxy. Protect the one-time admin password, avoid shared accounts, rotate credentials and keep separate instances for lab and client work. Back up the database and audit trail with access controls that match their sensitivity, and test restoring them before you need to.</p>
+<p>If your organization uses single sign-on, place it in front of the workbench where supported by your deployment architecture, and make sure the identity seen in the audit trail is the actual person rather than a shared service account.</p>
+
+<h2>Periodic review and audit hygiene</h2>
+<p>Review role assignments and inactive accounts on a schedule. Check a sample of approvals and denials to confirm that reviewers had enough context and that no one approved their own high-impact action when policy forbids it. Confirm that administrative changes, tool registrations and exports appear in the audit trail and that checkpoints are stored outside the host. RBAC and approvals are not just features to enable; they are controls that need occasional testing to stay meaningful.</p>
+
+<h2>What to log around roles</h2>
+<p>Role changes, failed authorization attempts, approval decisions, scope changes and exports are worth recording alongside tool executions. If someone tries to approve an action they are not allowed to approve, that denial is useful security telemetry. Avoid logging passwords, tokens or full sensitive request bodies; log identifiers and outcomes instead. Review these events during incident response and periodically during normal operations so unusual access patterns are noticed before an engagement closes.</p>
+
 <p>Explore <a href="/features">features</a> and the repository <a href="https://github.com/AMG555/Kestrel/blob/main/docs/security-model.md" target="_blank" rel="noreferrer">security model</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

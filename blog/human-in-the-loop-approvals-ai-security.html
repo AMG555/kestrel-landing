@@ -172,6 +172,27 @@
 <h2>Practical policy</h2>
 <p>Start with a short list of actions that always pause, review it after each engagement and tighten budgets or permissions when needed. Combine approvals with RBAC and interception rules so sensitive capabilities stay deliberate. High-privilege features such as container sandboxing, loopback MITM proxy, source scanning and propose-only auto-fix are default-off for the same reason.</p>
 
+<h2>Avoiding approval fatigue</h2>
+<p>Approval gates fail when people click “approve” without reading. If every routine step asks for confirmation, reviewers learn to rubber-stamp dialogs and the control becomes theatre. Tier actions by risk instead: passive discovery and evidence inspection can proceed under normal scope and budgets, while active scanning, credential use, destructive tests and anything that changes state should pause for a person. Batch or summarize low-risk repetitive actions where policy allows, but keep high-impact actions individually reviewable.</p>
+<p>Review how often approvals are denied, how long they wait and whether reviewers actually inspect the context. If a gate produces no decisions over many runs, it may be too broad; if it produces constant blind approvals, the threshold is wrong.</p>
+
+<h2>What a good approval request shows</h2>
+<p>The reviewer should not have to guess what the agent wants to do. A useful request includes the tool and action, the exact target and arguments, the scope decision that allowed it, the expected effect and whether the action is reversible. Show why the agent proposed it and link to any earlier observations that motivated it. Include an expiry time so a pending request cannot be approved hours later when the context has changed. When the reviewer decides, record the identity, timestamp, decision and any note in the audit trail.</p>
+<p>Never hide out-of-scope details in an approval dialog. If an action is outside the allow-list, the workbench should deny it rather than asking a person to approve a boundary violation.</p>
+
+<h2>Separate proposing from approving</h2>
+<p>The person who configures a run should not automatically be able to approve every high-impact action without oversight. With RBAC, separate the analyst or agent role from the approver role for sensitive steps and require distinct identities where the team size allows. For destructive or high-impact tests, consider a second reviewer or a written change reference. Small teams can still use separate accounts and an explicit approval policy rather than sharing one administrator login.</p>
+
+<h2>Interruptions, timeouts and incomplete work</h2>
+<p>When an approval is pending, execution should pause rather than continue with a warning. If the request times out or is denied, record the action as blocked or skipped with the reason and let the run end honestly as incomplete where appropriate. Do not let the agent retry the same action repeatedly in the hope of a different answer; a repeat-call guard and clear denial state protect both the target and the reviewer.</p>
+<p>Make it easy to resume after a denial when the scope or plan changes through a proper change process. The audit trail should show the original request, the denial and any later approved replacement.</p>
+
+<h2>Measuring whether it works</h2>
+<p>Track a few practical measures: how many actions required approval, how often they were denied, typical time to decision, how many runs ended incomplete because of pending or denied actions and whether any incident involved an approval mistake. Use those numbers to tune the policy and tool tiers. The goal is not zero autonomy or maximum friction; it is keeping meaningful human judgment on the actions where a mistake would be costly.</p>
+
+<h2>Show approvals in the final report</h2>
+<p>When a high-impact action was approved during an engagement, the report should mention the control without exposing sensitive credentials. A short appendix noting that sensitive steps required human approval, how many were requested and whether any were denied gives the client confidence that the workflow was governed. Keep the detailed identities and timestamps in the restricted audit record. The report can reference the audit checkpoint and explain how a reader can verify that the sequence of approvals matches the run.</p>
+
 <p>See how <a href="/features">Kestrel combines guardrails, approvals and evidence</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

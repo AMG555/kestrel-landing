@@ -174,6 +174,25 @@
   <li>Test with a controlled hostname that changes answers.</li>
 </ol>
 
+<h2>How resolution is pinned in practice</h2>
+<p>A pinned request begins by resolving the hostname once, checking every returned address against the allowed CIDRs and rejecting the destination if any answer is outside policy. The HTTP client then connects to the validated address while still sending the original hostname for the Host header and TLS server name verification. The important property is that the address used for the connection is the address that was checked, rather than a fresh lookup performed by a different library a moment later.</p>
+<p>Pinning is not a reason to disable certificate verification. TLS should still validate the hostname against the certificate even when the connection goes to a specific IP address. If a hostname legitimately rotates between allowed addresses, revalidate before a new request or new connection rather than caching an approval forever. If resolution returns both allowed and disallowed addresses, fail closed instead of hoping the client picks the allowed one.</p>
+
+<h2>Redirects and multi-hop requests</h2>
+<p>Redirects are a common place for validation and execution to drift apart. A request to an allowed hostname can return a redirect to a different host, an internal address or a cloud metadata endpoint. Each hop needs the same destination checks as the first request: parse the new URL, resolve and pin it, verify scheme and port policy and enforce a redirect limit. Do not forward sensitive headers or credentials across hosts unless the policy explicitly allows it.</p>
+<p>Multi-hop flows also need consistent handling of relative locations, unusual URL encodings and credentials embedded in URLs. Reject malformed URLs early and log the reason. If a redirect target is out of scope, the safe outcome is a denied request that appears in the audit trail, not a silent fallback to the original destination.</p>
+
+<h2>Dual-stack and parser edge cases</h2>
+<p>IPv6 adds details that are easy to miss. A hostname may have AAAA records as well as A records, and an IPv4-mapped IPv6 address must not bypass an IPv4 deny rule. Link-local and unique-local IPv6 ranges, zone identifiers and mixed-case or trailing-dot hostnames should be normalized consistently. Internationalized domain names need predictable punycode handling. The same parser should be used for both the allow-list and the request target so the two cannot disagree about what a name means.</p>
+<p>Private-network ranges, loopback addresses, cloud metadata addresses and link-local destinations should be denied by default for external testing. If an engagement genuinely includes an internal target, allow the narrowest possible address range and document why. Broad exceptions such as “allow all private IPs” usually undo the protection.</p>
+
+<h2>Testing pinning behavior</h2>
+<p>You can test pinning with a controlled DNS server in a lab. Have a hostname resolve to an allowed address during validation and to a different address a moment later, then confirm the client still connects only to the validated address or refuses the request. Test a redirect to a disallowed host, an AAAA-only hostname, an IPv4-mapped address and a hostname with mixed case or a trailing dot. Check that each denial records a clear reason and does not create a finding or a report entry.</p>
+<p>Also test through any proxy or sidecar in the deployment. A proxy that performs its own DNS lookup can reopen the gap even if the application pinned correctly. If a proxy is required, configure it to use the same policy or place it behind egress rules that enforce the boundary.</p>
+
+<h2>Defense in depth and honest limits</h2>
+<p>DNS pinning closes a specific validation-to-execution gap, but it does not replace network policy. External command-line tools and browser processes can open their own connections, so run them in containers or network namespaces with egress restrictions when the threat model requires hard isolation. Keep the pinning logic covered by regression tests, review blocked attempts after each engagement and document the boundary in the report so readers know which controls were application-level and which were enforced by the network.</p>
+
 <p>Kestrel applies DNS pinning together with CIDR/domain allow-lists and metadata blocking in its HTTP transports. Read <a href="/features">features</a> for the full scope model.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">
