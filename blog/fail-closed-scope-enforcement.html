@@ -172,9 +172,44 @@
   <li>Log blocked attempts and review them after the run.</li>
 </ol>
 
+<h2>A worked allow-list example</h2>
+<p>Scope definitions are easiest to reason about when they are small, explicit and reviewed before the run. A team might declare a single application hostname, an API CIDR range, a short list of exclusions and a note that cloud metadata endpoints are never valid targets. The exact file format can vary, but the evaluation rules should be predictable: parse the target, normalize it, resolve it safely and compare it against the allow-list. If any step is ambiguous, deny the action.</p>
+<pre><code>authorized:
+  domains: [staging.example.test]
+  cidrs: [203.0.113.0/24]
+  exclusions: [payments.example.test]
+deny_by_default: true
+block_metadata_and_link_local: true</code></pre>
+<p>Deny-by-default is the important part. A wildcard that quietly matches every subdomain, a parser that accepts a hostname with a trailing dot differently from the allow-list or an empty list that means “allow all” can turn a careful policy into an open door. Good implementations test those edge cases directly and show the decision in the audit trail.</p>
+
+<h2>How scope bypasses happen</h2>
+<p>Most bypasses do not require breaking cryptography. They exploit a gap between the target that was validated and the target that is actually contacted. DNS rebinding is the classic example: a hostname resolves to an allowed address during validation and then to an internal address when the HTTP client connects. HTTP redirects create a similar gap if only the first URL is checked. IPv4-mapped IPv6 addresses, alternate numeric encodings, user-info tricks in URLs and environment proxies can all confuse naive parsers.</p>
+<p>Command-line tools add another layer. A tool may accept a target as an argument while also reading a config file, following a redirect or launching a helper process that opens its own socket. A workbench can statically inspect arguments before spawning a command, but it should not pretend that argument checks are a network sandbox. External processes need operating-system or container egress policy if the boundary must be strong.</p>
+
+<h2>Put enforcement where the action happens</h2>
+<p>Scope checks belong close to the code path that performs the operation. For in-process HTTP transports, that means validating every destination hop, pinning DNS resolution and blocking link-local and cloud-metadata ranges inside the transport. For browser automation, it means applying the same destination policy to navigation and network requests. For shell tools, it means validating arguments and running the process under a network policy that matches the engagement.</p>
+<p>Human approvals are a separate control, not a substitute for deterministic checks. An approval can authorize a sensitive action that is already inside scope; it should never silently expand the scope. If an approval does change the boundary, that change should be recorded as an explicit event with who approved it and what changed.</p>
+
+<h2>Testing and observability</h2>
+<p>A scope guard that has never blocked anything in testing is probably untested. Build a small suite of deny cases: an unlisted hostname, a redirect to an internal address, a DNS answer that changes between validation and connection, a cloud metadata address, a CLI argument pointing outside the CIDR and an IPv6 variant of an allowed address. Confirm that each attempt fails closed, records a clear reason and does not produce a finding or report entry.</p>
+<p>During real engagements, review blocked attempts after the run. A block can indicate a misconfigured scope file, an unexpected redirect or an agent trying to be helpful in the wrong direction. Showing blocked attempts in the audit trail makes those situations visible without turning the log into a noisy wall of denials.</p>
+
+<h2>Rolling it out without breaking the engagement</h2>
+<p>Start with a lab target that mirrors the client environment, confirm that normal traffic works and then add exclusions deliberately. Document how to request a scope change and who can approve it. If a test needs a third-party service, add only the specific hostname required rather than opening a broad CIDR range. Recheck the scope file at the start of every session, and keep the authorization record beside the run so a later reader can see what was permitted.</p>
+<p>The honest limit is that application-level checks cannot fully contain a hostile external binary. If your threat model includes a compromised tool process, combine Kestrel's transport guards with container isolation, network namespaces and egress firewalls. Defense in depth is more credible than a single claim of perfect isolation.</p>
+
 <p>Kestrel's HTTP transports apply fail-closed allow-lists, DNS pinning and metadata blocking by design. See <a href="/features">features</a> for the full picture.</p>
 
-          </div>
+          <section class="related-articles" aria-labelledby="related-notes">
+            <h2 id="related-notes">Related engineering notes</h2>
+            <ul class="related-list">
+            <li><a href="/blog/dns-pinning-security-tooling">DNS Pinning: Closing the Validation-to-Execution Gap</a></li>
+            <li><a href="/blog/ssrf-cloud-metadata-protection-ai-agents">Protecting AI Agents from SSRF and Cloud Metadata Access</a></li>
+            <li><a href="/blog/writing-scope-yaml-security-tests">How to Write Scope Definitions for Authorized Security Tests</a></li>
+            </ul>
+          </section>
+
+</div>
         <aside class="doc-aside">
           <div class="doc-aside-card">
             <h2>About Kestrel</h2>

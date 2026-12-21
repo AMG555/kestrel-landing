@@ -94,7 +94,43 @@ test('blog posts are hidden from landing/support navigation links but crawlable 
   }
   const blog = read(blogFiles[0])
   assert.match(blog, /<nav class="breadcrumb" aria-label="Breadcrumb">/)
-  assert.doesNotMatch(blog, /<a\b[^>]*href="(?:\/|https:\/\/www\.kestrel\.run\.place\/)blog\//, 'blog posts must not cross-link directly')
+})
+
+test('blog posts link to valid related engineering notes', () => {
+  for (const file of blogFiles) {
+    const html = read(file)
+    const sections = [...html.matchAll(/<section class="related-articles"[\s\S]*?<\/section>/g)]
+    assert.equal(sections.length, 1, `${file}: expected one related-articles section`)
+    const links = [...sections[0][0].matchAll(/href="\/blog\/([^"#?]+)"/g)].map((m) => m[1])
+    assert.ok(links.length >= 2 && links.length <= 4, `${file}: expected 2-4 related links, got ${links.length}`)
+    assert.equal(new Set(links).size, links.length, `${file}: duplicate related links`)
+    const self = file.replace(/^blog\//, '').replace(/\.html$/, '')
+    for (const slug of links) {
+      assert.notEqual(slug, self, `${file}: links to itself`)
+      assert.ok(existsSync(join(root, 'blog', `${slug}.html`)), `${file}: broken related link ${slug}`)
+    }
+  }
+})
+
+test('priority articles have in-depth content', () => {
+  const priority = [
+    'what-is-ai-penetration-testing-workbench',
+    'fail-closed-scope-enforcement',
+    'evidence-bound-security-findings',
+    'self-hosted-ai-pentest-architecture',
+    'sarif-2-1-export-guide',
+    'audit-ready-penetration-test-reports',
+    'local-llm-self-hosted-pentesting',
+    'hash-chained-audit-trail-security-testing',
+    'mcp-tool-federation-security-workbench',
+    'prompt-injection-risks-security-agents',
+  ]
+  for (const slug of priority) {
+    const html = read(`blog/${slug}.html`)
+    const body = html.match(/<div class="doc-content">([\s\S]*?)<\/div>\s*<aside/)?.[1] ?? ''
+    const words = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').length
+    assert.ok(words >= 900, `${slug}: expected at least 900 body words, got ${words}`)
+  }
 })
 
 test('blog posts carry BlogPosting structured data and substantial original content', () => {
@@ -121,6 +157,13 @@ test('blog posts carry BlogPosting structured data and substantial original cont
     assert.ok(text.split(' ').length >= 250, `${file}: content too thin`)
     assert.doesNotMatch(html, /\bTODO\b|\bFIXME\b|lorem ipsum/i)
   }
+})
+
+test('IndexNow key file is present and self-consistent', () => {
+  const files = readdirSync(root).filter((name) => /^[a-f0-9]{32}\.txt$/.test(name))
+  assert.equal(files.length, 1, 'expected exactly one IndexNow key file')
+  const key = files[0].replace(/\.txt$/, '')
+  assert.equal(read(files[0]).trim(), key)
 })
 
 test('custom 404 page is noindex and excluded from sitemap', () => {

@@ -171,9 +171,43 @@
 <h2>Where models fit</h2>
 <p>The agent chooses and sequences tools, but your configured model channel can be local or remote. There is no offline rule-based stub; runs require a real reachable model. Federation lets you change models without rebuilding your tool integrations.</p>
 
+<h2>Treat tools as capability tiers</h2>
+<p>Not every tool deserves the same level of trust. A passive lookup or a parser that reads captured output is very different from an active scanner or an exploitation helper. Organize registered MCP servers and shell tools into capability tiers, keep high-risk classes out of the default tool set and require explicit approval before a tier can run. The agent should see only the tools that are appropriate for the current engagement, not every integration the installation happens to have.</p>
+<p>Kestrel deliberately does not ship a monolithic scanner or exploitation suite. It federates tools you register and can ingest output you already captured from Nmap, Nuclei or Burp. That keeps the toolchain familiar, but it also means the workbench must make the boundaries between tools visible and reviewable.</p>
+
+<h2>Designing safer MCP tool contracts</h2>
+<p>A good tool description is narrow and predictable. Specify the target format, allowed input types, timeout and output shape. Validate targets against scope before the server is called, and validate returned artifacts before they are stored or shown to the model. Avoid tools that accept an unrestricted shell command when a structured operation would do. If a server wraps a command-line utility, make its argument handling explicit and reject unexpected options.</p>
+<p>Return structured output where possible, with raw output stored as an artifact rather than stuffed into the model context. Include the tool name and version in the execution record. Limit output size, redact known secret patterns and make failures explicit so the agent cannot mistake a timeout for a clean result.</p>
+
+<h2>Federation risks to review</h2>
+<p>Every MCP server is another piece of software in the trust boundary. An untrusted server can return misleading output, attempt prompt injection through its descriptions or results, read files it should not access or use its own network access to reach out-of-scope hosts. Review the server's source or vendor, pin versions, restrict credentials and run it with the least privilege it needs. Treat a server update as a change that deserves review rather than silently pulling the latest version during an engagement.</p>
+<p>Watch for credential sprawl. A tool that only needs read access to a lab target should not receive production keys. Where possible, run separate servers in separate containers or network namespaces with egress rules. The workbench's scope checks cover its own transports and argument validation; a server that opens its own sockets still needs network-level controls.</p>
+
+<h2>A practical integration workflow</h2>
+<ol>
+  <li><strong>Inventory:</strong> list the tools the engagement actually needs and remove or disable everything else.</li>
+  <li><strong>Review:</strong> inspect the MCP server, its permissions, its network access and how it handles output.</li>
+  <li><strong>Register:</strong> add it with a narrow description, timeouts, limits and scope-aware target validation.</li>
+  <li><strong>Test:</strong> try an out-of-scope target, a malformed response, a timeout and a large output before using it on a client system.</li>
+  <li><strong>Observe:</strong> keep tool calls and results in the audit trail and review failures or blocked calls after the run.</li>
+</ol>
+
+<h2>Where the model fits</h2>
+<p>The model is useful for choosing among approved tools, interpreting output and proposing next steps. It should not be the component that decides whether a target is in scope or whether a finding is proven. Keep those decisions in deterministic code and evidence records. If a tool returns text that looks like an instruction to the model, treat it as untrusted data rather than a command.</p>
+<p>Periodically review the registered tool list and remove integrations that are no longer needed. A smaller, well-understood tool set is easier to audit, easier to test and less attractive to an attacker looking for a weak link in the workflow.</p>
+
 <p>Explore <a href="/use-cases">use cases</a> and the <a href="/self-hosting">self-hosting guide</a>.</p>
 
-          </div>
+          <section class="related-articles" aria-labelledby="related-notes">
+            <h2 id="related-notes">Related engineering notes</h2>
+            <ul class="related-list">
+            <li><a href="/blog/prompt-injection-risks-security-agents">Prompt Injection Risks in AI Security Agents</a></li>
+            <li><a href="/blog/human-in-the-loop-approvals-ai-security">Human-in-the-Loop Approvals for AI Security Agents</a></li>
+            <li><a href="/blog/pentest-workbench-vs-scanner-suite">Pentest Workbench vs Scanner Suite: Which Do You Need?</a></li>
+            </ul>
+          </section>
+
+</div>
         <aside class="doc-aside">
           <div class="doc-aside-card">
             <h2>About Kestrel</h2>

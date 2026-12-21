@@ -176,9 +176,54 @@
   <li>Treat SARIF as a record, not a replacement for human triage.</li>
 </ul>
 
+<h2>Mapping findings into SARIF</h2>
+<p>SARIF 2.1.0 organizes results under a run, with rules describing what was checked and results describing what was found. A workbench exporting from a canonical report needs a stable mapping from its own finding fields to those SARIF concepts. The rule identifier should be stable across runs, the message should be readable without leaking secrets and the location should identify the affected asset as precisely as the engagement allows. Severity and confidence should not be collapsed into one field.</p>
+<p>Custom properties are useful for information that CI systems do not natively understand, such as proof strength, verification status, the evidence SHA-256 and a link back to the canonical finding. Keep those fields consistent across exports so downstream dashboards can filter on them. If a value is unknown, omit it or use an explicit “unknown” marker rather than inventing a number.</p>
+<pre><code>{
+  "version": "2.1.0",
+  "runs": [{
+    "tool": { "driver": { "name": "Kestrel", "rules": [] } },
+    "results": [{
+      "ruleId": "authz-idor",
+      "level": "error",
+      "message": { "text": "Account record accessible across identities" },
+      "properties": { "proofStrength": "captured", "verified": true }
+    }]
+  }]
+}</code></pre>
+
+<h2>Gate on complete runs, not only findings</h2>
+<p>A pipeline that fails only when a high-severity result appears can miss a run that never finished. Kestrel distinguishes complete runs from incomplete runs with named reasons, and a findings-free incomplete run is never silently reported as clean. A CI gate should therefore inspect both the result list and the run outcome. If the scanner could not reach a target, lost its model channel or was blocked by scope, the pipeline should surface that as a coverage problem rather than a green build.</p>
+<p>Decide policy in advance: should an incomplete run warn, fail or require an override? If an override is allowed, record who approved it and why. This prevents teams from gradually treating every red pipeline as noise until the gate becomes decorative.</p>
+
+<h2>Diff-scope, baselines and stable fingerprints</h2>
+<p>AppSec teams rarely want a pipeline to fail on every pre-existing issue on the first adoption. A baseline lets the team acknowledge known findings and focus on new or changed results, but the baseline should be tied to stable identifiers rather than fragile line numbers. Use rule identifiers plus a stable fingerprint derived from the affected asset and finding category, and keep retest history separate from the current status. If a finding changes proof strength or is re-verified, update the canonical record and let the export reflect it rather than creating a duplicate.</p>
+<p>When comparing two runs, show what changed in coverage as well as findings. A drop in results because a target became unreachable is not the same as remediation. Including run completeness, scope decisions and evidence hashes in the CI artifact gives reviewers enough context to tell the difference.</p>
+
+<h2>A practical CI workflow</h2>
+<ol>
+  <li><strong>Plan the run:</strong> define the authorized target, scope and budget for the pipeline context.</li>
+  <li><strong>Execute and capture:</strong> let the workbench record tool executions, approvals and evidence alongside the findings.</li>
+  <li><strong>Validate the run:</strong> require a complete outcome or a documented, approved exception before gating.</li>
+  <li><strong>Export SARIF:</strong> upload the SARIF artifact to the code-scanning or security dashboard your team uses.</li>
+  <li><strong>Review and retest:</strong> triage new results with a human, preserve the original evidence and add retest events after remediation.</li>
+</ol>
+
+<h2>Operational checks before relying on the gate</h2>
+<p>Verify that the SARIF parses in the consumer you actually use, that paths and asset identifiers resolve correctly and that secrets are redacted from messages and properties. Keep artifacts under a retention policy that matches client obligations. Remember that SARIF is an interchange format, not a substitute for the human-readable report or the audit trail. It is most useful when it points back to a canonical finding whose evidence can be inspected.</p>
+
 <p>See <a href="/use-cases">AppSec and DevSecOps use cases</a> or the <a href="/features">feature overview</a>.</p>
 
-          </div>
+          <section class="related-articles" aria-labelledby="related-notes">
+            <h2 id="related-notes">Related engineering notes</h2>
+            <ul class="related-list">
+            <li><a href="/blog/choosing-security-report-formats-markdown-sarif-stix-cef">Choosing Security Report Formats: Markdown, SARIF, STIX, CEF and PDF</a></li>
+            <li><a href="/blog/ci-cd-security-gating-github-actions">CI/CD Security Gating with Kestrel and GitHub Actions</a></li>
+            <li><a href="/blog/evidence-bound-security-findings">Evidence-Bound Security Findings Explained</a></li>
+            </ul>
+          </section>
+
+</div>
         <aside class="doc-aside">
           <div class="doc-aside-card">
             <h2>About Kestrel</h2>

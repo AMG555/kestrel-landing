@@ -171,9 +171,41 @@
   <li>Export audit context with client deliverables where appropriate.</li>
 </ol>
 
+<h2>What a hash chain can and cannot detect</h2>
+<p>A hash chain links each audit entry to the previous one, so changing an earlier entry changes its hash and breaks every later link unless the attacker recomputes the whole chain. That makes quiet edits, backdating and reordering detectable when someone verifies the sequence. It does not prevent an attacker from deleting the newest entries, truncating the file or replacing the entire database with a freshly computed chain. Those attacks need an external anchor.</p>
+<p>External signed checkpoints solve part of that problem. Periodically export the latest chain head, sign it or store it somewhere the workbench host cannot rewrite and keep those checkpoints outside the primary system. Optional Ed25519 provenance signatures can add cryptographic attribution for specific records, provided the private keys are protected. No audit design should claim more than its verification procedure actually checks.</p>
+
+<h2>Designing an entry that is useful later</h2>
+<p>An audit entry should be readable by a human and stable enough to verify years later. Useful fields include a sequence number, a trusted timestamp, the actor or agent identity, the action or tool name, the target, the scope decision, the outcome and a hash of the previous entry. Tool arguments and output may contain secrets, so store references or redacted summaries where full capture is not appropriate. Use a canonical serialization before hashing so different JSON encoders cannot produce different hashes for the same event.</p>
+<p>Record denials and approvals as first-class events. A blocked out-of-scope request is part of the story of the run, and an approval that changed what was allowed needs to show who granted it and which action it covered. Link findings and evidence hashes to the execution entries that produced them so a report can be traced back to the ledger.</p>
+
+<h2>Verification workflow</h2>
+<ol>
+  <li><strong>Verify locally:</strong> check the chain from the first entry or from a known-good checkpoint to the current head before exporting a report.</li>
+  <li><strong>Export a checkpoint:</strong> record the latest sequence number and head hash, sign it and store it outside the workbench host.</li>
+  <li><strong>Verify on read:</strong> when opening an engagement or evidence artifact, re-check hashes and confirm that the expected checkpoint still appears in the chain.</li>
+  <li><strong>Investigate breaks:</strong> treat a hash mismatch as an incident, preserve the current files and compare against external checkpoints before repairing anything.</li>
+</ol>
+
+<h2>Retests, incident response and retention</h2>
+<p>Retests should append new events rather than editing the original finding. That preserves the timeline: what was observed first, what changed after remediation and who verified it. During an incident, the ledger helps reconstruct which tools ran, which targets were contacted and which approvals were granted. Correlate it with operating-system logs, network logs and model server logs rather than treating it as the only source of truth.</p>
+<p>Decide retention and access rules before the engagement starts. Encrypt backups, restrict who can read the database and protect signing keys separately from the audit data. If an engagement record is exported to a client, include enough verification information for them to check integrity without giving them write access to the original system.</p>
+
+<h2>Honest limits</h2>
+<p>A hash chain records what the workbench reported; it does not prove that a tool process did nothing else or that the host clock was correct. A compromised endpoint can lie before events are written. Combine the ledger with deterministic scope enforcement, evidence hashing, least-privilege deployment and external monitoring. Document the verification steps so a reader knows exactly what was checked and what remains an assumption.</p>
+
 <p>Kestrel includes an append-only hash-chained operation ledger with optional Ed25519 signatures and external checkpoints. Read more in <a href="/features">features</a> or try the <a href="https://demo.kestrel.run.place/">bounded demo</a>.</p>
 
-          </div>
+          <section class="related-articles" aria-labelledby="related-notes">
+            <h2 id="related-notes">Related engineering notes</h2>
+            <ul class="related-list">
+            <li><a href="/blog/evidence-bound-security-findings">Evidence-Bound Security Findings Explained</a></li>
+            <li><a href="/blog/reproducible-security-reports-sha-256-evidence">Reproducible Security Reports with SHA-256 Evidence Hashes</a></li>
+            <li><a href="/blog/rbac-approval-workflows-security-workbench">RBAC and Approval Workflows in a Security Workbench</a></li>
+            </ul>
+          </section>
+
+</div>
         <aside class="doc-aside">
           <div class="doc-aside-card">
             <h2>About Kestrel</h2>

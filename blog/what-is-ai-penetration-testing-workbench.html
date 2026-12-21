@@ -172,9 +172,41 @@
   <li>Honest limits on what automation can prove.</li>
 </ol>
 
+<h2>A concrete authorized run, step by step</h2>
+<p>Consider a fictional engagement against a staging application owned by the client. The tester starts by writing the authorization boundary: one hostname, one CIDR range for the API, an explicit exclusion for the payment provider and a short test window. The scope file is reviewed with the client before any tool runs. In Kestrel, that scope becomes an input to the workbench rather than a paragraph pasted into a chat prompt.</p>
+<p>Next, the tester connects a model channel and registers the tools that are allowed for this engagement. A discovery tool might be enabled for the first pass, while a high-impact exploitation helper stays behind an approval gate or is left out of the tool set entirely. The agent can propose a plan, run approved tools and summarize observations, but every target is checked against the same allow-list before a request leaves the workbench.</p>
+<p>When a result looks interesting, the tester does not accept a model-written paragraph as proof. The finding is attached to the observed execution and its captured output, then reviewed by a human. If the run had to stop early because a host was unreachable or a tool was blocked, the workbench records the run as incomplete with named reasons. The final report is rendered from that canonical record, so the executive summary, the technical detail and the SARIF export all describe the same set of facts.</p>
+
+<h2>Where AI helps and where it does not</h2>
+<p>AI is useful at handling ambiguity and volume. It can help read noisy scanner output, correlate observations across tools, suggest the next low-risk check, draft a clear remediation note and translate technical evidence into language a client can act on. It is also good at maintaining momentum when an engagement involves dozens of endpoints with slightly different responses.</p>
+<p>AI does not grant authorization, does not replace human judgment about business impact and does not make an unverified claim true. A model can misread a response, confuse a reflected value with a real vulnerability or confidently summarize a tool error as a finding. That is why a workbench needs deterministic scope checks, evidence binding, provenance gates and a review step. The goal is not to remove the tester from the loop; it is to give the tester a faster, more inspectable record of what the agent did.</p>
+
+<h2>How to evaluate a workbench in an afternoon</h2>
+<p>Ask for a test environment or use the bounded hosted demo, then try to break the workflow rather than only watching the happy path. A practical evaluation looks like this:</p>
+<ol>
+  <li><strong>Try an out-of-scope target.</strong> Ask the agent to reach a host that is not on the allow-list and confirm the request is denied with a clear reason.</li>
+  <li><strong>Inspect a finding.</strong> Open an accepted finding and follow it back to the exact tool execution and captured output. Check whether the evidence hash changes if the stored artifact is altered.</li>
+  <li><strong>Stop a run early.</strong> End a session before all planned checks complete and verify that the result is marked incomplete rather than reported as clean.</li>
+  <li><strong>Review the audit trail.</strong> Confirm that tool calls, approvals and scope decisions are recorded in order and that the export path preserves the same identifiers.</li>
+  <li><strong>Test self-hosting.</strong> Deploy a local instance, connect a model endpoint you control and check which data stays on your network and which tool output is stored in the database.</li>
+</ol>
+
+<h2>Common failure modes to watch for</h2>
+<p>Many AI security tools fail in predictable ways. Prompt-only scope lets a manipulated or confused model wander outside the engagement. Evidence-free findings turn plausible language into unverifiable claims. Missing audit logs make it impossible to reconstruct how a conclusion was reached. Incomplete runs get presented as clean results. Retests overwrite the original finding instead of preserving history. A workbench should make each of these failure modes visible and testable rather than hiding them behind a polished summary.</p>
+<p>Finally, check the licence and deployment model before adopting anything. Kestrel is an independent, clean-room project licensed under AGPL-3.0, and it is designed to run on your own infrastructure with your own model choices. That matters when client evidence cannot leave your environment.</p>
+
 <p>If those properties matter to your work, see <a href="/features">Kestrel's features</a> or try the <a href="https://demo.kestrel.run.place/">bounded hosted demo</a> to inspect the workflow.</p>
 
-          </div>
+          <section class="related-articles" aria-labelledby="related-notes">
+            <h2 id="related-notes">Related engineering notes</h2>
+            <ul class="related-list">
+            <li><a href="/blog/pentest-workbench-vs-scanner-suite">Pentest Workbench vs Scanner Suite: Which Do You Need?</a></li>
+            <li><a href="/blog/self-hosted-ai-pentest-architecture">Self-Hosted AI Pentest Architecture: Binary, SQLite and Models</a></li>
+            <li><a href="/blog/evidence-bound-security-findings">Evidence-Bound Security Findings Explained</a></li>
+            </ul>
+          </section>
+
+</div>
         <aside class="doc-aside">
           <div class="doc-aside-card">
             <h2>About Kestrel</h2>

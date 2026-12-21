@@ -170,9 +170,43 @@
   <li>Document what could not be tested and label the run incomplete when needed.</li>
 </ul>
 
+<h2>Anatomy of a useful evidence record</h2>
+<p>Evidence binding starts with the idea that a finding is a claim about an observation. A useful record therefore keeps the claim and the observation connected. It should identify the affected asset, the finding status, the tool or check that produced the observation, the execution that ran it and the captured output or artifact. A content hash such as SHA-256 anchors the bytes, and a proof-strength label tells a reader whether the evidence came from a captured response, a configuration review or only a source-code observation.</p>
+<p>For review, the record should also show who accepted the finding, whether a non-LLM verifier re-checked it and what happened on retest. The exact storage schema is less important than the property that matters: a reader can move from the summary in the report to the original observation without relying on the model's memory of the session.</p>
+
+<h2>Example: an access-control finding</h2>
+<p>Suppose an authorized test finds that one authenticated user can read another user's account record. The observed execution might be a request to an account endpoint with a specific identifier, run under two identities, with the status codes and response bodies captured. The finding is bound to that captured output rather than to a sentence saying “IDOR exists.” A human reviewer compares the two responses, confirms that the data belongs to a different account and checks that the action stayed within the declared scope.</p>
+<p>If the only evidence is a configuration line that looks risky, the finding should be labelled as configuration-only rather than verified exploitation. If the tool was blocked or the request was skipped, the finding should not be promoted to a high or critical claim. This distinction keeps a report honest and helps a client prioritize what to fix first.</p>
+
+<h2>What hashing proves and what it does not</h2>
+<p>A hash proves that the stored bytes match the bytes that were hashed. It does not prove that the tool output was accurate, that the target was really the client's system or that the interpretation is correct. Re-hashing on read and export is still valuable because it detects accidental edits, storage corruption and quiet tampering after capture. Keeping the original artifact alongside the hash lets a reviewer inspect the raw evidence instead of trusting a summary.</p>
+<p>For stronger provenance, a workbench can record the execution in an append-only audit trail and optionally add signed checkpoints or Ed25519 signatures. Those controls make it harder to rewrite history, but they still depend on protecting the signing keys and the storage system. Evidence hygiene is as much about operational discipline as it is about cryptography.</p>
+
+<h2>A practical review workflow</h2>
+<ol>
+  <li><strong>Capture:</strong> run the check inside scope and store the relevant output without editing it.</li>
+  <li><strong>Classify:</strong> record the proof strength and whether the finding is observed, configuration-only, source-only, blocked or skipped.</li>
+  <li><strong>Verify:</strong> where a class-aware oracle is available, re-check the probe independently of the language model.</li>
+  <li><strong>Review:</strong> a human accepts, rejects or requests a retest, with the decision recorded in the audit trail.</li>
+  <li><strong>Retest:</strong> add a new event and preserve the original evidence so the history remains inspectable.</li>
+</ol>
+
+<h2>Reporting without overclaiming</h2>
+<p>In the final report, keep severity, status and proof strength separate. Severity describes potential business impact; status describes where the finding sits in the workflow; proof strength describes how directly the evidence supports the claim. Mixing those into a single confidence score hides important nuance. A finding can be high severity but only configuration-supported, or low severity but fully captured with a reproducible request.</p>
+<p>Teams can also track evidence coverage across an engagement: how many accepted findings have inspectable output, how many were verified by a non-LLM check and how many runs ended incomplete. Those measures are more useful than a raw finding count because they show where the assessment is solid and where it needs another pass.</p>
+
 <p>Evidence-bound reporting is the difference between a persuasive narrative and a defensible record. Read more about <a href="/features">how Kestrel implements evidence binding</a>.</p>
 
-          </div>
+          <section class="related-articles" aria-labelledby="related-notes">
+            <h2 id="related-notes">Related engineering notes</h2>
+            <ul class="related-list">
+            <li><a href="/blog/non-llm-verification-oracle-findings">Using a Non-LLM Verification Oracle for Security Findings</a></li>
+            <li><a href="/blog/reproducible-security-reports-sha-256-evidence">Reproducible Security Reports with SHA-256 Evidence Hashes</a></li>
+            <li><a href="/blog/hash-chained-audit-trail-security-testing">Hash-Chained Audit Trails for Security Testing</a></li>
+            </ul>
+          </section>
+
+</div>
         <aside class="doc-aside">
           <div class="doc-aside-card">
             <h2>About Kestrel</h2>

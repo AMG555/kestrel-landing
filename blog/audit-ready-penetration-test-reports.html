@@ -172,9 +172,53 @@
 <h2>Client-friendly language</h2>
 <p>Explain technical issues without losing precision. Give concrete remediation that addresses root cause, and note compensating controls where appropriate. Keep authorization warnings visible: testing is only permitted on systems the client owns or is authorized to assess.</p>
 
+<h2>Start with the engagement record</h2>
+<p>An audit-ready report begins before the first finding is written. Keep the authorization boundary, exclusions, test window, client contacts and any approval for sensitive actions with the engagement record. Record which tools and model channels were configured and which checks were blocked, skipped or left incomplete. If a reader later asks whether a particular host was in scope or whether a high-impact action was approved, the answer should be in the record rather than in someone's memory of the kickoff call.</p>
+<p>This record also protects the tester. It shows that the work was authorized, that changes to scope were deliberate and that limitations were disclosed at the time. Retain the engagement record with the report according to the client's retention and confidentiality requirements.</p>
+
+<h2>A finding template that survives review</h2>
+<p>Every finding should answer the same set of questions in a predictable order. A practical template includes:</p>
+<ul>
+  <li><strong>Title and identifier:</strong> a short, specific name and a stable ID used consistently in the report, SARIF and retest notes.</li>
+  <li><strong>Affected asset:</strong> the hostname, endpoint or component, with enough context to locate it.</li>
+  <li><strong>Status and proof strength:</strong> accepted, verified, configuration-only, source-only, blocked or skipped, plus how directly the evidence supports the claim.</li>
+  <li><strong>Observed evidence:</strong> the captured request or output, a SHA-256 hash or artifact reference and the execution that produced it.</li>
+  <li><strong>Interpretation and impact:</strong> what the observation means in the client's environment, with assumptions and unverified impact labelled clearly.</li>
+  <li><strong>Remediation:</strong> concrete changes that address the root cause, plus compensating controls where appropriate.</li>
+  <li><strong>Retest history:</strong> later verification events appended beside the original evidence, never overwriting it.</li>
+</ul>
+<p>A template like this makes reports easier to compare across engagements and harder to pad with vague claims. If a field cannot be completed, that gap is useful information rather than something to paper over with confident wording.</p>
+
+<h2>Write for two audiences without splitting the facts</h2>
+<p>Executives need to understand which risks matter, what is exposed and what to fix first. Engineers need enough detail to reproduce the observation and validate the fix. Write the executive summary in plain language, but do not let it drift from the technical record. Every risk statement in the summary should trace to a finding with evidence and an explicit status.</p>
+<p>Use clear distinctions between what was observed, what was inferred and what remains untested. “The endpoint returned another user's profile in a captured response” is an observation. “This could expose customer records” is an impact assessment that should be qualified by what the captured data actually contained. When a run is incomplete, say so in the summary instead of implying full coverage.</p>
+
+<h2>Quality review before delivery</h2>
+<p>Before sending a report, run a consistent review pass:</p>
+<ol>
+  <li>Check that every high and critical finding has inspectable evidence and human review, or is clearly downgraded with a reason.</li>
+  <li>Verify that evidence hashes still match the stored artifacts and that report exports came from the same canonical document.</li>
+  <li>Remove secrets, session tokens and unnecessary personal data from report text and screenshots while keeping the evidence usable.</li>
+  <li>Confirm that scope, exclusions, incomplete runs and blocked checks are disclosed.</li>
+  <li>Make sure retest notes are additive and that the original finding history is preserved.</li>
+</ol>
+
+<h2>After delivery</h2>
+<p>Retests are part of the report's life. Record what was tested, when, by whom and whether the fix held, and link the retest to the original evidence. Do not overwrite the earlier conclusion even if the finding is now resolved. Archive the report, SARIF export and audit checkpoint together so a future reader can verify the record without access to the live workbench.</p>
+<p>Finally, capture lessons for the next engagement: which tools produced noisy output, which scope exclusions caused friction and which checks needed more human time. Those notes improve the next scope file and make the next report faster to defend.</p>
+
 <p>Learn more about <a href="/features">evidence-bound findings and reporting</a>.</p>
 
-          </div>
+          <section class="related-articles" aria-labelledby="related-notes">
+            <h2 id="related-notes">Related engineering notes</h2>
+            <ul class="related-list">
+            <li><a href="/blog/reproducible-security-reports-sha-256-evidence">Reproducible Security Reports with SHA-256 Evidence Hashes</a></li>
+            <li><a href="/blog/choosing-security-report-formats-markdown-sarif-stix-cef">Choosing Security Report Formats: Markdown, SARIF, STIX, CEF and PDF</a></li>
+            <li><a href="/blog/evidence-bound-security-findings">Evidence-Bound Security Findings Explained</a></li>
+            </ul>
+          </section>
+
+</div>
         <aside class="doc-aside">
           <div class="doc-aside-card">
             <h2>About Kestrel</h2>
