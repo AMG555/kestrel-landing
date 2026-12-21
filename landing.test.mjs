@@ -26,19 +26,19 @@ const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?
   .flatMap((entry) => entry['@graph'] || [entry])
 const node = (type) => jsonLd.find((entry) => entry['@type'] === type)
 
-test('landing page declares the canonical kestrel.run.place URL and metadata', () => {
+test('landing page declares the canonical www.kestrel.run.place URL and metadata', () => {
   const flat = html.replace(/\s+/g, ' ')
   assert.match(html, /^<!DOCTYPE html>/)
   assert.match(html, /<title>Kestrel — Open-Source Self-Hosted AI Pentest Workbench<\/title>/)
   assert.match(flat, /<meta name="description" content="[^"]+"/)
   assert.match(flat, /<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/)
   assert.match(flat, /<meta name="author" content="Kestrel Contributors"/)
-  assert.match(html, /<link rel="canonical" href="https:\/\/kestrel\.run\.place\/"/)
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.kestrel\.run\.place\/"/)
   assert.match(html, /<link rel="sitemap" type="application\/xml" href="\/sitemap\.xml"/)
   assert.match(html, /<link rel="alternate" type="text\/plain" title="Kestrel llms\.txt"/)
-  assert.match(html, /<meta property="og:url" content="https:\/\/kestrel\.run\.place\/"/)
+  assert.match(html, /<meta property="og:url" content="https:\/\/www\.kestrel\.run\.place\/"/)
   assert.match(html, /<meta property="og:locale" content="en_US"/)
-  assert.match(html, /<meta property="og:image" content="https:\/\/kestrel\.run\.place\/og-image\.png"/)
+  assert.match(html, /<meta property="og:image" content="https:\/\/www\.kestrel\.run\.place\/og-image\.png"/)
   assert.match(flat, /<meta property="og:image:alt" content="[^"]+"/)
   assert.match(flat, /<meta name="twitter:card" content="summary_large_image"/)
   assert.match(html, /<meta name="twitter:image:alt" content="[^"]+"/)
@@ -56,7 +56,7 @@ test('landing page declares the canonical kestrel.run.place URL and metadata', (
 
 test('landing page structured data matches the product and visible FAQ', () => {
   assert.equal(jsonLd.length >= 6, true)
-  const canonical = 'https://kestrel.run.place/'
+  const canonical = 'https://www.kestrel.run.place/'
   const repo = 'https://github.com/AMG555/Kestrel'
   const website = node('WebSite')
   assert.equal(website.url, canonical)
@@ -129,8 +129,8 @@ test('all local landing assets and links are present', () => {
   }
   assert.ok(existsSync(join(root, 'robots.txt')))
   assert.ok(existsSync(join(root, 'sitemap.xml')))
-  assert.match(read('robots.txt'), /Sitemap: https:\/\/kestrel\.run\.place\/sitemap\.xml/)
-  assert.match(read('sitemap.xml'), /<loc>https:\/\/kestrel\.run\.place\/<\/loc>/)
+  assert.match(read('robots.txt'), /Sitemap: https:\/\/www\.kestrel\.run\.place\/sitemap\.xml/)
+  assert.match(read('sitemap.xml'), /<loc>https:\/\/www\.kestrel\.run\.place\/<\/loc>/)
 })
 
 test('landing page stays self-contained and uses safe external links', () => {

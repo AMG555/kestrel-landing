@@ -1,6 +1,6 @@
 # Kestrel landing page
 
-Static, dependency-free landing page for <https://kestrel.run.place>. This is
+Static, dependency-free landing page for <https://www.kestrel.run.place>. This is
 the standalone site repository for the Kestrel product site; the workbench
 source lives at <https://github.com/AMG555/Kestrel>. No build step: the files
 at the repository root are the deployed site.
