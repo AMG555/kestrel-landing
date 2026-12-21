@@ -178,6 +178,26 @@ docker compose up</code></pre>
 <h2>Upgrade discipline</h2>
 <p>Read release notes, back up before upgrading and test in a staging copy where possible. Keep model endpoint configuration and secrets outside the repository. Verify that the new version still enforces your scope and evidence expectations.</p>
 
+<h2>Build reproducibly from a reviewed revision</h2>
+<p>When building from source, start from a tagged release or a reviewed commit rather than an arbitrary branch tip. Record the commit hash, Go version and C compiler version in your build notes so the binary can be reproduced later. Build in a clean environment with the expected dependencies, and verify release checksums when using published artifacts. If you rebuild the embedded React console, use the supported Node.js version; for a normal server build, Node.js is not required.</p>
+<p>Keep build outputs and temporary artifacts out of the repository and away from the production data directory. A reproducible build is easier to audit and easier to roll back if an upgrade causes a regression.</p>
+
+<h2>Runtime prerequisites and platform notes</h2>
+<p>The server is a single Go binary with SQLite and an embedded console. It runs on Linux and macOS or in Docker, and building from source requires Go 1.26+ with a C compiler. Choose a host with enough disk for the database, evidence artifacts and any browser captures, and make sure the clock is synchronized so audit timestamps are meaningful. CPU and memory needs depend on the tools you run and the model channel you configure; local model serving may need substantially more resources than the Kestrel process itself.</p>
+<p>Run the process under a dedicated service account, not your interactive login. Give it a data directory with restrictive permissions and avoid network filesystems for the SQLite database unless you have verified their locking behaviour.</p>
+
+<h2>Configuration and secrets</h2>
+<p>Keep model endpoints, tool credentials and the one-time admin password in environment variables or a secret manager, not baked into the binary or committed to a repository. Use separate configuration for lab and client environments. Set a trusted reverse proxy in front of the console for TLS and restrict who can reach the listening port. Back up the configuration alongside the database, but store secrets separately and encrypt backups.</p>
+
+<h2>Running it as a service</h2>
+<p>Use a process supervisor, systemd unit or container restart policy so the workbench starts after a reboot and restarts after a crash. Add log rotation and disk monitoring; evidence and captures can grow faster than expected. Before upgrading, read the release notes, back up the database and evidence, test the new binary against a copy of the data and confirm that the admin console and model channel still work. Keep the previous binary and backup until you are satisfied, then remove old temporary files.</p>
+
+<h2>Common installation issues</h2>
+<p>Missing C compiler or an older Go toolchain are common build failures; check the version requirements before debugging application errors. Port conflicts usually mean another service is already bound to the chosen port, while reverse-proxy issues often come from incorrect forwarded headers or TLS termination. If the console loads but API calls fail, check the proxy path and CSP headers rather than assuming the database is broken. Start with the official install guide, test on a lab host and keep notes on the exact commands and versions that worked for your environment.</p>
+
+<h2>Capacity planning for evidence-heavy engagements</h2>
+<p>The Kestrel process itself is lightweight, but disk and memory use grow with stored evidence, browser captures and tool output. Estimate how much data a typical engagement produces, set a retention period and leave headroom for temporary files and backups. If you run local models on the same host, reserve enough memory for model weights and inference so the workbench and database are not starved. Watch disk usage and inode counts, not just free gigabytes. For larger teams, separate the model host from the workbench host and restrict network paths between them so a busy inference job cannot affect console availability.</p>
+
 <p>See the <a href="https://github.com/AMG555/Kestrel/blob/main/INSTALL.md" target="_blank" rel="noreferrer">official install guide</a> and <a href="/self-hosting">self-hosting page</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

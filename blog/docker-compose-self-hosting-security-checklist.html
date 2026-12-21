@@ -177,6 +177,26 @@ docker compose up</code></pre>
 <h2>7. Review access and logging</h2>
 <p>Set RBAC roles, approval rules and budgets. Check the audit trail for blocked attempts, approvals and incomplete runs. Remember that a findings-free incomplete run is not clean.</p>
 
+<h2>Design the network boundary first</h2>
+<p>Before starting containers, decide who can reach the console and what the workbench can reach. Bind published ports to localhost or a private interface behind a TLS reverse proxy rather than exposing the admin console directly to the internet. Put the host on a management network, restrict inbound access to trusted users and apply egress rules so the workbench can reach only approved model endpoints and authorized targets. If you run other workloads on the same Docker host, use separate networks and avoid giving the Kestrel containers broad access to unrelated services.</p>
+<p>Confirm that the reverse proxy forwards the correct host and scheme, enforces HTTPS and does not add permissive CORS or debug headers. Check firewall rules from another machine, not just from the host itself, so a localhost binding mistake is caught before deployment.</p>
+
+<h2>Harden the containers</h2>
+<p>Pin image versions or digests instead of relying on a floating latest tag, and review release notes before upgrading. Scan images with your normal tooling, set resource limits to contain runaway jobs and avoid mounting the Docker socket or running privileged containers. Persist the database and evidence artifacts on dedicated volumes with restrictive permissions, and make sure a container recreation does not silently erase them. If your deployment supports it, run as a non-root user and keep the container filesystem as read-only as practical.</p>
+<p>Do not enable high-risk optional capabilities just because they are available. Container tool sandboxing, the loopback MITM proxy, source scanning and propose-only auto-fix are default-off for good reasons; turn them on only when the engagement needs them and the host is isolated.</p>
+
+<h2>Handle secrets and configuration carefully</h2>
+<p>Keep environment files out of version control and readable only by the service account. Use a secrets manager or protected deployment variables for model API keys, tool credentials and the one-time admin password. Rotate credentials after an engagement and never reuse a production key in a lab instance. Check logs for accidental secret output and make sure debug mode is off in shared environments.</p>
+
+<h2>Back up and test restore</h2>
+<p>Back up the database and evidence volumes together so references remain consistent. Stop writes or use a consistent snapshot method, encrypt the backup and store it somewhere the workbench host cannot modify. A backup you have never restored is only a hope; perform a restore into a separate test instance and confirm that findings, evidence hashes and audit history are intact. Define a retention window and delete expired client data according to your obligations.</p>
+
+<h2>Operate and review</h2>
+<p>Monitor disk space, container health, error logs and failed login attempts. Keep the host and Docker engine patched, and review Compose changes like code. Document who is allowed to approve sensitive actions and how incidents are handled. A short pre-engagement check of network exposure, backups, secrets and enabled features prevents most self-hosting surprises.</p>
+
+<h2>Monitoring, upgrades and incident readiness</h2>
+<p>Set up basic monitoring for disk usage, container restarts, failed logins, backup failures and unexpected outbound connections. Review logs on a schedule and keep them long enough to investigate an incident, but avoid collecting sensitive request bodies. Before upgrading, read the release notes, back up the database and evidence, test the new image on a copy of the data and keep the previous image available for rollback. If a container is compromised or behaves unexpectedly, isolate it from the network, preserve logs and evidence for investigation and rotate any credentials it could access. A short written runbook for these steps is more useful than improvising during an incident.</p>
+
 <p>Read the full <a href="/self-hosting">self-hosting guide</a> and the repository security model.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

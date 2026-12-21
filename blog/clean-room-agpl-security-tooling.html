@@ -168,6 +168,34 @@
 <p>Documentation should describe what the software actually does, including limits. Kestrel states that it is not a scanner suite, does not replace human review and does not make the bounded demo the full tool. Honest documentation is part of trustworthy engineering.</p>
 
 <h2>Where to read more</h2>
+<h2>What AGPL-3.0 means in practice</h2>
+<p>AGPL-3.0 is a copyleft licence designed for software that can be used over a network. In broad terms, if you modify the program and let other people interact with the modified version over a network, you need to offer them the corresponding source code under the same licence. Distributing binaries also comes with source and notice obligations. Running an unmodified copy internally is different from distributing a modified product, but the details depend on how you deploy and integrate it, so involve your legal team for procurement or commercial plans.</p>
+<p>Keep the licence text and attribution notices with the software and any redistribution. Do not remove notices or imply that the project is endorsed by your organization. The repository's attribution document records the project's licensing boundary and third-party acknowledgements; read it alongside the licence when evaluating reuse.</p>
+
+<h2>Evaluating compatibility and provenance</h2>
+<p>Third-party dependencies keep their own licences, which may differ from AGPL-3.0. Before embedding Kestrel in a larger product or redistributing a modified build, review the dependency notices and confirm that your distribution model can meet every obligation. If you combine AGPL code with proprietary components, get legal advice rather than assuming a separation is sufficient. Document the exact version and source you deployed so obligations can be met later.</p>
+<p>Clean-room provenance matters for content as well as code. The website, documentation and engineering notes should be original writing based on the project's own implementation and public standards, not copied from another vendor's marketing or documentation. Where the project references other tools or standards, it should name them factually and avoid implying affiliation. Screenshots, logos and icons should be original or properly licensed.</p>
+
+<h2>What this means for contributors</h2>
+<p>Contributors should follow the repository's contribution guide, keep commits focused and avoid pasting code from incompatible sources. If you adapt an idea from another project, record the source and confirm the licence is compatible before submitting. Do not add third-party assets or datasets without clear permission. Attribution is easier to maintain when it is recorded at the time of contribution rather than reconstructed later.</p>
+
+<h2>A procurement checklist</h2>
+<ul>
+  <li>Confirm the exact version, source repository and licence text you are evaluating.</li>
+  <li>Read the attribution and third-party notice documentation.</li>
+  <li>Decide whether you will run, modify, distribute or offer the software as a network service.</li>
+  <li>Check your organization's policy on copyleft and network-use obligations.</li>
+  <li>Verify how updates, security patches and source offers will be handled if you redistribute.</li>
+</ul>
+
+<h2>Honest claims and open source trust</h2>
+<p>An open-source security tool earns trust by making its code, licence and limits inspectable. Avoid exaggerated claims about what the tool proves or replaces, and keep marketing separate from technical documentation. If a feature is default-off or bounded, say so plainly. That honesty is part of the clean-room boundary: readers should be able to check the claim against the code and the licence rather than relying on a slogan.</p>
+
+<h2>What changes if you modify and share the software</h2>
+<p>If your organization modifies Kestrel and distributes the modified binary or lets external users interact with a modified version over a network, the AGPL-3.0 source-offer obligations may apply. Plan how you will publish the corresponding source, retain notices and identify your changes before you ship. Internal use of an unmodified release is a different case, but the boundary can be subtle when a modified build is offered to clients or embedded in a hosted service. Document your deployment model, keep a copy of the exact source and licence notices and consult legal counsel for commercial redistribution or integration with proprietary code.</p>
+<h2>Handling third-party names and assets</h2>
+<p>When describing integrations, use other projects' names factually and avoid implying partnership or endorsement. Do not copy another vendor's screenshots, icons, documentation or marketing copy into a clean-room project. If you include third-party assets, record their source and licence in the attribution file and keep the original licence text. This discipline protects users from confusion and makes the project's provenance easy to audit when someone evaluates it for adoption.</p>
+
 <p>See the repository <a href="https://github.com/AMG555/Kestrel/blob/main/docs/attribution.md" target="_blank" rel="noreferrer">attribution and licensing boundary</a> and the <a href="https://github.com/AMG555/Kestrel/blob/main/LICENSE" target="_blank" rel="noreferrer">AGPL-3.0 license</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

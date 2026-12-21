@@ -169,6 +169,26 @@
 <p>Findings bound to captured tool output with SHA-256 receipts and stored in SQLite do not depend on the model that summarized them. An audit chain records what ran. When you switch models, the evidence from earlier engagements remains inspectable.</p>
 
 <h2>Hosted demo caution</h2>
+<h2>Threat model for model endpoints</h2>
+<p>Separating the workbench from the model endpoint gives flexibility, but the endpoint is still part of the trust boundary. A remote provider receives the context you send, including tool output that may contain sensitive data. A local server can be misconfigured to listen on a public interface or run without authentication. API keys can leak through logs or repository commits, and a compromised or malicious endpoint could return misleading text or attempt to influence tool calls. Treat model responses as untrusted input regardless of where the model runs.</p>
+<p>Review who operates the endpoint, what retention or training terms apply and whether the connection is encrypted and authenticated. For local serving, bind to a private interface, enable authentication where supported and restrict which hosts can reach the port.</p>
+
+<h2>Configuration hygiene</h2>
+<p>Use HTTPS with certificate validation for remote endpoints and store keys in a secret manager or protected environment variables. Give each environment its own key and revoke keys that are no longer needed. Set timeouts, retry limits and context limits so a slow or unavailable endpoint cannot hang a run indefinitely. Where the provider supports it, disable request logging or data retention features that conflict with client obligations. Keep model names and versions in the engagement record so results can be interpreted later.</p>
+<p>Do not paste secrets into prompts and do not assume a model provider will redact them. Send only the context the task needs, prefer short structured excerpts over dumping entire captures and redact sensitive fields before they reach the endpoint.</p>
+
+<h2>Handle failures and model drift</h2>
+<p>Timeouts, rate limits, authentication errors and context overflow are normal operational failures. A failed model call should produce a clear error and, where appropriate, an incomplete run rather than a fabricated fallback or silent switch to another provider. Model upgrades can change behaviour even when the API is compatible; test the new model on a lab scenario before using it on an engagement. If you change endpoints mid-engagement, record the change and understand that earlier summaries came from a different model.</p>
+
+<h2>Interoperability pitfalls</h2>
+<p>“OpenAI-compatible” covers a range of implementations. Tool-calling formats, JSON modes, streaming behaviour, token limits and error shapes can differ between local servers and hosted APIs. Test the specific endpoint with the tools you plan to use, including a malformed request and a large response. Anthropic's Messages API is a separate interface, so do not assume configuration or payloads transfer unchanged. A compatibility check in the lab is cheaper than discovering a mismatch mid-engagement.</p>
+
+<h2>Keep evidence independent of the model</h2>
+<p>Models will be replaced; evidence should outlive them. Bind accepted findings to captured tool output and hashes, not to a model's summary. Record the model and endpoint version alongside the run, but make the report verifiable without calling the model again. That way a future reviewer can still inspect the proof even if the original provider no longer exists.</p>
+
+<h2>Choosing between local and remote endpoints</h2>
+<p>A local model endpoint keeps prompts and tool output on infrastructure you control, which can be important for sensitive engagements, but it requires hardware, maintenance and a clear update process. A remote provider may offer stronger models and less operational burden, yet it sends context to a third party and depends on network availability and contract terms. Many teams use both: local models for sensitive data and a remote endpoint for less sensitive drafting or analysis. Document which model is used for which type of data and enforce that choice in configuration so the decision does not depend on an operator remembering a policy.</p>
+
 <p>The hosted demo is a bounded showcase with shared budgets, ephemeral data and a fixed target; it does not expose model names, keys or provider settings. For real engagements, configure your own channel in a self-hosted deployment. See <a href="/demo">bounded demo details</a> and the <a href="/self-hosting">self-hosting guide</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

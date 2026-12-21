@@ -174,6 +174,28 @@
 </ul>
 
 <h2>Requirements</h2>
+<h2>Why SQLite fits a small-team workbench</h2>
+<p>SQLite is an embedded transactional database that stores the workbench state in a file, so there is no separate database service to install, patch or secure. For a small team running authorized engagements on a single host, that simplicity reduces operational surface and makes backup and restore straightforward. It also keeps the deployment portable: a binary, a data directory and a model channel are enough to get started.</p>
+<p>SQLite is not a distributed database. If many users or processes need to write concurrently at high volume, plan accordingly. Most engagement work is modest, but browser captures and evidence artifacts can grow quickly on disk. Treat the database as one part of the data footprint and include artifact storage in capacity and retention planning.</p>
+
+<h2>File layout and permissions</h2>
+<p>Create a dedicated data directory owned by the service account and keep the database and evidence artifacts together or on volumes backed up as a unit. Restrict filesystem permissions so only the workbench process and authorized backup jobs can read them. Use full-disk or volume encryption where client data requires it, and protect encryption keys separately from the data. Avoid placing the live database on a network filesystem whose locking semantics may differ from local storage.</p>
+
+<h2>Back up consistently and test restore</h2>
+<p>A safe backup includes both the SQLite database and the evidence artifacts it references. Stop writes or use SQLite's backup mechanism so the database copy is consistent, then copy the artifacts and record the backup time. Encrypt the backup and store it off the workbench host. Test a restore into a separate instance and verify that findings, evidence hashes and audit history still resolve. A database copy without its artifacts leaves dangling evidence; an artifact copy without the database loses context.</p>
+
+<h2>Container persistence</h2>
+<p>When running the container image, mount persistent volumes for the database and evidence directory. Do not rely on the container's writable layer, which disappears when the container is recreated. Pin image versions, set resource limits and test upgrades against a copy of the data before replacing a working deployment. Keep configuration and secrets outside the image so rotating a credential does not require rebuilding it.</p>
+
+<h2>Operational limits and hygiene</h2>
+<p>Monitor disk usage, backup success and database errors. Define a retention window for old engagements and delete expired evidence together with its database records. Restrict who can read the data directory and review access to the host itself. If your team grows beyond a single-instance workflow, consider separate instances per team or engagement rather than weakening isolation. With simple backups, least-privilege file permissions and regular restore tests, the single-binary model is a practical fit for self-hosted security work.</p>
+
+<h2>Troubleshooting common operational issues</h2>
+<p>Most SQLite workbench problems are storage or permission related. Startup errors after a restore often mean the database file or its directory is owned by a different user than the service account. Slow writes or lock errors can indicate a network filesystem, a full disk or an overgrown artifact directory. A container that loses data after recreation is usually missing a volume mount for the data directory. Check logs and filesystem permissions before changing database settings, and avoid manual edits to the database while the service is running. When reporting a problem, include the deployment method, binary version and relevant error text without attaching client evidence.</p>
+
+<h2>Access control and audit considerations</h2>
+<p>Database files and evidence artifacts should be readable only by the service account and authorized backup jobs. If your threat model includes host compromise, place the data directory on an encrypted volume and protect the key separately. Restrict shell access to the host, review who can read backups and keep audit exports or checkpoints outside the workbench so an administrator cannot silently rewrite history. When decommissioning an instance, remove the database, artifacts, backups and encryption keys according to your retention obligations and record that destruction.</p>
+
 <p>Building from source needs Go 1.26+ and a C compiler. Node.js 22+ is only needed to rebuild the console. See the <a href="/self-hosting">self-hosting guide</a> for commands.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

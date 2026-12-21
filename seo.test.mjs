@@ -112,31 +112,11 @@ test('blog posts link to valid related engineering notes', () => {
   }
 })
 
-test('priority articles have in-depth content', () => {
-  const priority = [
-    'what-is-ai-penetration-testing-workbench',
-    'fail-closed-scope-enforcement',
-    'evidence-bound-security-findings',
-    'self-hosted-ai-pentest-architecture',
-    'sarif-2-1-export-guide',
-    'audit-ready-penetration-test-reports',
-    'local-llm-self-hosted-pentesting',
-    'hash-chained-audit-trail-security-testing',
-    'mcp-tool-federation-security-workbench',
-    'prompt-injection-risks-security-agents',
-    'pentest-workbench-vs-scanner-suite',
-    'dns-pinning-security-tooling',
-    'ssrf-cloud-metadata-protection-ai-agents',
-    'writing-scope-yaml-security-tests',
-    'human-in-the-loop-approvals-ai-security',
-    'rbac-approval-workflows-security-workbench',
-    'choosing-security-report-formats-markdown-sarif-stix-cef',
-    'reproducible-security-reports-sha-256-evidence',
-    'non-llm-verification-oracle-findings',
-    'ci-cd-security-gating-github-actions',
-  ]
-  for (const slug of priority) {
-    const html = read(`blog/${slug}.html`)
+test('all articles have in-depth content', () => {
+  assert.equal(blogFiles.length, 31, `expected 31 blog posts, got ${blogFiles.length}`)
+  for (const file of blogFiles) {
+    const slug = file.replace(/^blog\//, '').replace(/\.html$/, '')
+    const html = read(file)
     const body = html.match(/<div class="doc-content">([\s\S]*?)<\/div>\s*<aside/)?.[1] ?? ''
     const words = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').length
     assert.ok(words >= 900, `${slug}: expected at least 900 body words, got ${words}`)

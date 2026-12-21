@@ -171,6 +171,26 @@
 <h2>Report clearly</h2>
 <p>Explain the intended access model, the observed mismatch, the identities involved and the remediation. Export from one canonical report so JSON, SARIF and PDF agree on severity and evidence references.</p>
 
+<h2>Design a controlled comparison</h2>
+<p>An access-control test is strongest when only the identity changes. Choose two accounts with the same role but different ownership of the target object, capture the baseline request as the owner and replay the same method, path, headers and body as the other identity. Avoid changing IDs, payloads and sessions at the same time; otherwise a difference in the response may have nothing to do with authorization. Test read, update and delete separately because an application may protect one action and miss another.</p>
+<p>Record which object belongs to which identity and what data fields should be visible. If the target is a nested resource, such as an invoice inside an organization, verify both the parent and child boundaries. A response that returns a 200 status is not automatically a finding; the body must contain data or an action that the second identity should not have access to.</p>
+
+<h2>Patterns worth checking</h2>
+<p>Sequential identifiers are the classic case, but access-control gaps also appear with UUIDs leaked in other responses, nested object references, bulk export endpoints, file downloads, invitation links and state-changing form posts. Check whether the server trusts a client-supplied tenant or user ID, whether a hidden UI action is still reachable by request and whether a list endpoint filters results by owner. If an endpoint returns different fields for different roles, confirm that sensitive fields are not merely hidden by the frontend.</p>
+<p>Also look at cache behaviour and error handling. A cached response from another identity can expose data even if the origin checks permissions. Compare status codes, body length, key fields and headers, but treat differences as clues that need human verification.</p>
+
+<h2>Avoid false positives and unsafe enumeration</h2>
+<p>Identical-looking responses can be public data, and a 403 difference can come from a web application firewall or rate limit rather than authorization logic. Re-check with a fresh session, confirm the ownership of the object and compare the actual data returned. Where a deterministic oracle is available, use it to replay the controlled comparison, but still have a person review high-impact findings.</p>
+<p>Do not enumerate thousands of identifiers to find a hit. Use a small number of authorized test objects and stop if you encounter real customer data. Capture only the minimum evidence needed, redact sensitive fields in the report copy and follow the client's rules for deleting test artifacts.</p>
+
+<h2>Approvals and reporting</h2>
+<p>State-changing tests such as modifying another user's record need explicit approval and should be reversible. In the report, identify the two roles rather than exposing credentials, show the request and response difference, explain the business impact and label proof strength. Remediation should point to server-side authorization checks and tests that cover both horizontal and vertical access. After a fix, retest both identities and append the result to the original finding rather than overwriting the evidence.</p>
+
+<h2>Automating comparisons responsibly</h2>
+<p>Deterministic checks can replay a captured request with a second identity and compare status, key fields and data ownership, which reduces manual repetition. Automation should still use a small set of authorized objects, respect rate limits and stop when unexpected personal data appears. Record the exact request pair, the session labels and the check version so a reviewer can reproduce the comparison. Keep automated results as candidate findings until a person confirms that the returned data truly belongs to another user and that the action is not permitted by policy.</p>
+<h2>Retesting access-control fixes</h2>
+<p>After remediation, repeat both horizontal and vertical checks with fresh sessions and the same role definitions. Test adjacent endpoints as well, because a fix applied to one handler can miss bulk, export or nested routes that share the same object. Append the retest evidence to the original finding and note whether the expected response is now a denial or a filtered result. If anything could not be retested, say so plainly instead of closing the finding by assumption.</p>
+
 <p>See <a href="/use-cases">AppSec use cases</a> for more context.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

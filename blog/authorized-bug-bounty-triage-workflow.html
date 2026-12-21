@@ -169,6 +169,24 @@
 <h2>7. Preserve retest history</h2>
 <p>If the program asks for verification after a fix, add a new retest record instead of overwriting the original. Keep the original evidence intact and attach the new result.</p>
 
+<h2>Use a triage state model</h2>
+<p>Speed matters in bug bounty work, but a clear state model prevents premature submissions. A practical flow is: new observation, needs reproduction, reproduced on an authorized target, duplicate check, report drafted, submitted, triaged, resolved and retested. Keep notes and evidence attached to the observation from the beginning. If a finding cannot be reproduced consistently, mark it as unreproduced rather than writing around the uncertainty. A smaller number of solid reports builds a better reputation than a stream of speculative ones.</p>
+<p>Separate the raw observation from your interpretation. The captured request and response stay unchanged while your summary, impact assessment and remediation advice can be refined as you learn more. That makes it easier to update a report after program feedback without losing the original proof.</p>
+
+<h2>Program rules change and scope is not negotiable</h2>
+<p>Bug bounty programs update their scope, rate limits and disclosure rules. Before each session, save or note the policy version and date you reviewed, including out-of-scope assets, prohibited techniques and safe-harbour language. If an asset is ambiguous, ask the program before testing. Do not assume that a subdomain is in scope because the main domain is, and do not test third-party services that happen to be linked from an in-scope page. When a program asks you to stop, stop and preserve your records.</p>
+<p>Also respect data handling rules. If you encounter real user data, stop expanding the test, capture only what is needed to demonstrate the issue and follow the program's guidance for reporting and deletion. Authorization is permission to test a system, not permission to browse or retain unrelated customer information.</p>
+
+<h2>Control the agent and the noise</h2>
+<p>An AI workbench can help organize reconnaissance and summarize output, but it should not be allowed to spray requests across a program's infrastructure. Use tight scope, per-run budgets, rate limits and approval gates for active actions. Keep high-impact tools disabled unless the program explicitly allows them. Review the agent's plan before it runs and check blocked attempts afterwards; a blocked request may reveal a scope misunderstanding or an agent trying to be too clever.</p>
+
+<h2>Deduplicate by root cause</h2>
+<p>Programs often receive many reports for the same underlying bug. Before submitting, search your own observations for the same root cause, affected component or fix. Two URLs that expose the same missing authorization check may belong in one report with both examples, while two different flaws should stay separate. Good deduplication saves triagers time and makes your report easier to act on.</p>
+
+<h2>Write reports a triager can verify quickly</h2>
+<p>A strong report includes a concise title, affected asset, prerequisites, numbered reproduction steps, observed versus expected behaviour, realistic impact, evidence references and a suggested fix. Include the identities or roles used without exposing credentials, and redact tokens or personal data. Avoid dramatic language and speculative impact; state what you observed and what remains uncertain. If a retest was performed after a fix, add it as a new event and preserve the original timeline.</p>
+<p>Finally, track outcomes over time. Note which reports were accepted, marked duplicate or closed as informative, and use that feedback to improve scoping and validation. That learning loop is more valuable than raw submission volume.</p>
+
 <p>Learn more about <a href="/features">evidence-bound findings</a> and try the <a href="https://demo.kestrel.run.place/">bounded demo</a> on its training target before working on authorized bounties.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

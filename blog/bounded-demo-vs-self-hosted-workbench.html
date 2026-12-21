@@ -168,6 +168,29 @@
 <p>You manage updates, backups, access control, model configuration and network isolation. External CLI tools open their own sockets, so use container or host egress policy where hard isolation is required. High-privilege features are default-off and should be enabled deliberately.</p>
 
 <h2>Start here</h2>
+<h2>What the hosted demo actually runs</h2>
+<p>The hosted demo is a bounded showcase, not a shared production workbench. It runs in one shared container with ephemeral data, a fixed published training target, a 60-round and 2,000-character cap, hourly budgets and a read-only console outside the run. Model names, keys and provider settings are not exposed. Those limits are deliberate: they let visitors inspect the workflow without turning a public page into an open compute pool or a service that can be pointed at arbitrary internet hosts.</p>
+<p>Because data is ephemeral, do not upload client information, credentials or anything you need to keep. Treat each session as a disposable lab. The value is seeing how scope, tool calls, findings and evidence fit together, not completing a real engagement or benchmarking the full product.</p>
+
+<h2>What self-hosting changes</h2>
+<p>A self-hosted deployment is for authorized engagements. You choose the targets, connect your own model channel, register the tools your team uses and keep projects and evidence in your own database. Browser sessions, traffic capture, report exports, RBAC, audit history and the full console are available without the shared demo caps. You also take on the operational responsibilities: HTTPS, network placement, secrets, backups, upgrades and retention.</p>
+<p>Self-hosting does not make testing automatically authorized. The same scope discipline applies, and external tools still need network-level isolation if your threat model requires hard egress control. What changes is control and persistence, not the legal or ethical boundary.</p>
+
+<h2>Choosing the right environment for an evaluation</h2>
+<p>Start with the demo if you want a quick look at the console, the finding lifecycle and how evidence is presented. Use a self-hosted lab when you need to review deployment architecture, test your own model endpoint, connect an MCP tool, inspect audit logs or check backup and restore. A security review should happen on a self-hosted instance because the demo intentionally hides model configuration and does not persist data.</p>
+<p>Do not use the demo to test real client infrastructure or to evaluate throughput under production-sized evidence. Those questions belong in a controlled self-hosted environment with representative hardware and data.</p>
+
+<h2>Planning cost and capacity</h2>
+<p>The demo is free to try, while self-hosting requires infrastructure and possibly model compute or API usage. A small team can start with one instance and a local model endpoint, then adjust based on latency and disk growth from captures and evidence. Decide retention rules before data accumulates. If you use a remote model, include its data-handling terms and token costs in the evaluation; local models trade API cost for hardware and maintenance.</p>
+
+<h2>A practical migration path</h2>
+<p>Use the demo to learn the workflow and note questions. Then deploy Kestrel on a lab network, configure a model channel you control, run the same training-style scenario and inspect the resulting evidence, audit trail and exports. Verify that out-of-scope requests are blocked and that incomplete runs are labelled clearly. Once those checks pass, define scope and approval rules for your first authorized engagement.</p>
+
+<h2>Evaluating the console and reporting experience</h2>
+<p>While using the demo, pay attention to how the console separates a clean result from an incomplete or blocked run. Look at how a finding connects to its captured evidence, how proof strength is shown and whether a reviewer can tell which actions were approved. Try a prompt that asks for something outside the fixed training target and confirm the boundary is visible rather than silently ignored. These observations tell you whether the workflow fits your team's review habits before you commit time to a self-hosted deployment.</p>
+<h2>Common misconceptions about the demo</h2>
+<p>The demo is not a free public scanner, a benchmark for model quality or a place to store project data. It also does not expose the full configuration surface: model channels, tool registrations, persistence and external browser sessions belong to a self-hosted instance. Treat the demo as a guided preview of concepts such as scope, evidence and review, and test production requirements in your own environment with representative targets and data. Being clear about that distinction keeps expectations realistic and protects the shared service from unintended use.</p>
+
 <p>Read the <a href="/self-hosting">self-hosting guide</a> and the official install guide, then test on a local lab before any authorized external engagement.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

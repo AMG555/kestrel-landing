@@ -169,6 +169,34 @@
 </ol>
 
 <h2>What requires self-hosting</h2>
+<h2>Why ephemeral storage protects everyone</h2>
+<p>A public demo is shared by many visitors, so keeping data forever would create two problems: it would accumulate personal or sensitive content uploaded by mistake, and it would increase the impact of any isolation bug between sessions. Ephemeral storage reduces both risks. Each run starts from a clean state, data disappears when the session ends and there is no long-term customer database to protect. That also keeps the service affordable enough to offer for free.</p>
+<p>Ephemeral does not mean you should paste secrets into the demo. Treat every input as potentially visible during the session and avoid real client names, credentials, tokens or personal data. The demo is for evaluating the workflow against its fixed training target, not for storing evidence or conducting an engagement.</p>
+
+<h2>How budgets and caps shape the experience</h2>
+<p>The hosted demo caps runs at 60 rounds and 2,000 characters, with hourly budgets and a read-only console outside the run. Those limits force concise prompts and focused testing. They also prevent a single visitor from consuming unbounded model or compute resources. Expect the demo to show the shape of the workflow rather than the full depth of a self-hosted engagement where you control budgets, targets and persistence.</p>
+<p>If a prompt is truncated or a run stops at a budget boundary, that is the demo behaving as designed. Record the observation as incomplete rather than assuming the absence of findings means the target is clean. Good testing habits still apply inside the demo.</p>
+
+<h2>Safety controls in a public showcase</h2>
+<p>The fixed published target is central to the design. Visitors cannot point the demo at arbitrary hosts, which prevents it from becoming a launchpad for unauthorized scanning or a proxy for abusive traffic. The shared container is bounded, model settings and keys are not exposed and the console outside the run is read-only. These controls are part of the product demonstration, not an invitation to test the demo platform itself; only test systems you own or are authorized to assess.</p>
+
+<h2>What to evaluate while you are there</h2>
+<ul>
+  <li>How scope is declared and how a blocked action is shown.</li>
+  <li>How a finding connects to captured evidence and a proof-strength label.</li>
+  <li>How the workflow distinguishes an incomplete run from a clean result.</li>
+  <li>How the console presents findings, approvals and reports.</li>
+  <li>Which limitations are clearly disclosed instead of hidden.</li>
+</ul>
+
+<h2>When to move to self-hosting</h2>
+<p>Move to a self-hosted instance when you need any authorized target, persistent projects and evidence, your own model channels and tools, browser sessions, traffic capture, report exports, RBAC or audit history without shared caps. Plan for HTTPS, backups, retention and network isolation before the first engagement. Because demo data is ephemeral, do not rely on it as a staging area; note what you learned, recreate the scenario in your lab and verify the controls there.</p>
+
+<h2>What ephemeral storage does not protect</h2>
+<p>Ephemeral storage limits persistence, but it does not make a public demo anonymous or risk-free. Anything you type is processed during the session and may appear in console output or model context, and screenshots or notes you take can outlive the session on your own device. Do not upload credentials, personal data, internal hostnames or confidential findings. If you discover a bug in the demo platform itself, report it through the project's responsible disclosure channel instead of probing other visitors or trying to escape the shared container.</p>
+<h2>Using the demo as a teaching tool</h2>
+<p>Because sessions reset, the demo is useful for training and demonstrations: walk through scope definition, show how a blocked action is recorded and explain why an incomplete run is not a clean bill of health. Pause between steps to discuss what evidence would be needed before accepting a finding. That habit carries directly into self-hosted work, where the same concepts apply without the demo's caps and with real client obligations.</p>
+
 <p>Any authorized targets, persistent projects and evidence, your own model channels and tools, browser sessions, traffic capture, exports, RBAC and audit without shared run caps. See <a href="/self-hosting">self-hosting</a> and the <a href="/demo">demo page</a>.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">

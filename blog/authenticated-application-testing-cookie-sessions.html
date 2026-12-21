@@ -169,6 +169,33 @@
 <p>Findings still need captured evidence bound with SHA-256 receipts and human review. A finding marked verified is not signed off automatically. Keep request/response evidence that demonstrates the issue without exposing unrelated personal data.</p>
 
 <h2>Checklist</h2>
+<h2>Setting up test identities safely</h2>
+<p>Authenticated testing should begin with dedicated test accounts created for the engagement, not a real employee's login. Give each identity the minimum role needed for the scenario, confirm who owns the account and agree how it will be disabled afterwards. Store passwords and recovery codes in an approved secret store rather than a note, ticket or prompt. If the application supports it, restrict the test accounts to a staging tenant or synthetic data set so an access-control mistake does not expose real customer records.</p>
+<p>When a person signs in through the browser, the workbench can keep the resulting session state without asking the model to handle the password. That separation matters: model context may be sent to a remote endpoint, while cookie jars and session identifiers should stay in the controlled tool layer. Rotate credentials after the engagement and revoke any tokens that were issued for testing.</p>
+
+<h2>Keeping sessions usable across tools</h2>
+<p>A browser session and an HTTP client may need to share authentication state for a multi-step test. Keep that state scoped to the target origin and the correct identity, and make expiry explicit. When a request returns an authentication challenge, refresh the session through the approved login flow rather than guessing or replaying stale cookies indefinitely. Never copy one identity's cookies into another identity's session; that destroys the comparison you are trying to make.</p>
+<p>Different identities should have clearly labelled profiles. If an application uses multiple cookies, CSRF tokens or short-lived access tokens, record which identity was active for each captured request. A common mistake is running a comparison after one session silently expired, producing a misleading difference that is really just an unauthenticated response.</p>
+
+<h2>Pitfalls specific to authenticated testing</h2>
+<p>Testing only with an administrator account hides authorization gaps that appear for ordinary users. Testing only the happy path misses object-level access checks, forced browsing, export endpoints and state-changing actions. UI hiding is not authorization: if a button is hidden but the endpoint accepts the request, that is worth reviewing. Watch for account lockout thresholds, MFA prompts and rate limits so automated checks do not disable a test account or create a denial of service.</p>
+<p>Logout, password reset, invitation acceptance and session revocation flows deserve separate checks because they often have different authorization rules from the main application. Confirm whether old sessions remain valid after a password change and whether one tenant can affect another tenant's session. Record anything that could not be tested because of MFA or environment constraints rather than treating it as passed.</p>
+
+<h2>A simple comparison workflow</h2>
+<ol>
+  <li>Authenticate Identity A and Identity B in separate, clearly labelled sessions.</li>
+  <li>Capture a baseline request as the owner and note the expected response fields.</li>
+  <li>Replay the same request as the other identity without changing anything else.</li>
+  <li>Store both requests and responses as artifacts, redacting cookies and tokens from the report copy.</li>
+  <li>Bind the finding to the observed difference, assign proof strength and have a human confirm data ownership.</li>
+</ol>
+
+<h2>Cleanup and reporting</h2>
+<p>After the run, close browser contexts, revoke test tokens and confirm the test accounts are disabled or returned to the client's control. In the report, describe the identities used in role terms rather than exposing credentials, show the minimum evidence needed to prove the issue and note redactions. If session data was captured, explain where it is stored and how it will be retained or destroyed. That discipline keeps authenticated testing useful without turning the engagement into a credential management problem.</p>
+
+<h2>Testing MFA, recovery and session lifecycle</h2>
+<p>Multi-factor authentication and account recovery flows are common blind spots in automated testing. Decide in advance how the test accounts will satisfy MFA, who will approve any prompt and how the workbench will be told when a challenge cannot be completed. Record a skipped or blocked check honestly rather than trying to bypass the control unless bypassing it is an explicitly authorized objective. After login, test logout, idle timeout, password change and session revocation separately; a session that remains valid after credentials change can be a meaningful finding even when the initial login was correct. Keep these results attached to the same identity labels used throughout the engagement so the evidence remains easy to follow.</p>
+
 <p>Use the <a href="/use-cases">AppSec workflow</a> and read the repository documentation for <code>kestrel auth</code> before testing authenticated applications on an authorized target.</p>
 
           <section class="related-articles" aria-labelledby="related-notes">
