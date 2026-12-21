@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Protecting AI Agents from SSRF and Cloud Metadata Access</title>
+    <meta name="description" content="Understand how SSRF and cloud metadata endpoints threaten AI security agents and which network controls reduce the risk." />
+    <meta name="author" content="Kestrel Contributors" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="application-name" content="Kestrel" />
+    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Kestrel" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Protecting AI Agents from SSRF and Cloud Metadata Access" />
+    <meta property="og:description" content="Understand how SSRF and cloud metadata endpoints threaten AI security agents and which network controls reduce the risk." />
+    <meta property="og:url" content="https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents.html" />
+    <meta property="og:image" content="https://www.kestrel.run.place/og-image.png" />
+    <meta property="og:image:secure_url" content="https://www.kestrel.run.place/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Kestrel AI pentest workbench preview: a finding receipt with scope, evidence hash, verification state and audit chain" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents.html" />
+    <meta name="twitter:title" content="Protecting AI Agents from SSRF and Cloud Metadata Access" />
+    <meta name="twitter:description" content="Understand how SSRF and cloud metadata endpoints threaten AI security agents and which network controls reduce the risk." />
+    <meta name="twitter:image" content="https://www.kestrel.run.place/og-image.png" />
+    <meta name="twitter:image:alt" content="Kestrel AI pentest workbench finding receipt preview" />
+    <link rel="canonical" href="https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents.html" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="icon" type="image/svg+xml" href="/kestrel.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.kestrel.run.place/#organization",
+      "name": "Kestrel Contributors",
+      "url": "https://github.com/AMG555/Kestrel",
+      "logo": "https://www.kestrel.run.place/kestrel.svg",
+      "sameAs": [
+        "https://github.com/AMG555/Kestrel",
+        "https://demo.kestrel.run.place/"
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents.html#article",
+      "url": "https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents.html",
+      "headline": "Protecting AI Agents from SSRF and Cloud Metadata Access",
+      "description": "Understand how SSRF and cloud metadata endpoints threaten AI security agents and which network controls reduce the risk.",
+      "inLanguage": "en",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "articleSection": "Engineering notes",
+      "keywords": "SSRF protection, cloud metadata, AI agent security, link-local blocking, network egress",
+      "author": {
+        "@id": "https://www.kestrel.run.place/#organization"
+      },
+      "publisher": {
+        "@id": "https://www.kestrel.run.place/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents.html"
+      },
+      "image": "https://www.kestrel.run.place/og-image.png"
+    }
+  ]
+}
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" id="top">
+      <div class="wrap header-row">
+        <a class="brand" href="/" aria-label="Kestrel home">
+          <img src="/kestrel.svg" alt="" width="38" height="38" />
+          <span class="brand-name">Kestrel</span>
+          <span class="brand-tag">AGPL-3.0</span>
+        </a>
+
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Toggle navigation"
+        >
+          <span></span><span></span>
+        </button>
+
+        <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+          <a href="/#capabilities">Capabilities</a>
+          <a href="/#workflow">Workflow</a>
+          <a href="/#benchmarks">Benchmarks</a>
+          <a href="/#demo">Demo</a>
+          <a href="/#self-host">Self-host</a>
+          <a href="/#faq">FAQ</a>
+          <div class="nav-actions">
+            <a class="nav-github" href="https://github.com/AMG555/Kestrel" target="_blank" rel="noreferrer">
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <a class="button button-small button-primary" href="https://demo.kestrel.run.place/">Try the demo</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+
+      <article class="doc-page">
+        <header class="doc-hero">
+          <div class="wrap doc-hero-inner">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="/">Kestrel</a>
+              <span aria-hidden="true">/</span>
+              <span>Engineering notes</span>
+            </nav>
+            <p class="eyebrow">Kestrel engineering notes</p>
+            <h1>Protecting AI Agents from SSRF and Cloud Metadata Access</h1>
+            <p class="lead">Understand how SSRF and cloud metadata endpoints threaten AI security agents and which network controls reduce the risk.</p>
+            <p class="doc-meta">Published <time datetime="2026-12-21">December 21, 2026</time> · Kestrel Contributors</p>
+          </div>
+        </header>
+        <div class="wrap doc-layout">
+          <div class="doc-content">
+
+<p>Any tool that can fetch URLs on behalf of an AI agent can become a server-side request forgery (SSRF) path. The classic targets are loopback services, private networks and cloud metadata endpoints that may expose credentials or configuration.</p>
+
+<h2>Why AI agents increase the risk</h2>
+<p>An agent may call HTTP tools repeatedly, follow redirects, resolve hostnames multiple times or act on text from a target page. Prompt injections can try to steer it toward internal addresses. Prompt-level warnings are not a network control.</p>
+
+<h2>Controls that help</h2>
+<ul>
+  <li><strong>Allow-lists:</strong> permit only declared domains and CIDR ranges.</li>
+  <li><strong>DNS pinning:</strong> resolve once and enforce the checked address through the request.</li>
+  <li><strong>Redirect validation:</strong> re-check every redirect target rather than trusting the first URL.</li>
+  <li><strong>Metadata and link-local blocking:</strong> deny cloud metadata and link-local destinations by default.</li>
+  <li><strong>Egress policy:</strong> use network namespaces, containers or firewalls for external processes.</li>
+</ul>
+
+<h2>Where Kestrel enforces it</h2>
+<p>Kestrel enforces CIDR and domain allow-lists, DNS pinning and cloud-metadata/link-local blocking in its HTTP transports. Spawned CLI arguments get a static scope check. External processes open their own sockets, so hard egress control requires additional network isolation at the host or container layer.</p>
+
+<h2>Testing your boundary</h2>
+<ol>
+  <li>Attempt a request to an unlisted domain and confirm refusal.</li>
+  <li>Use a hostname that resolves differently over time to test pinning behavior.</li>
+  <li>Try redirects toward private or metadata destinations.</li>
+  <li>Check child processes under your container network policy.</li>
+  <li>Review blocked-attempt logs after the test.</li>
+</ol>
+
+<h2>Do not confuse authorization with isolation</h2>
+<p>A target being “authorized” does not make metadata access interesting or safe. Scope should exclude host and cloud control planes unless the engagement explicitly covers them with appropriate safeguards.</p>
+
+<h2>Operational habits</h2>
+<p>Keep dependencies patched, avoid exposing admin interfaces publicly, use least-privilege service accounts and review tool registrations. For self-hosting, see the <a href="/self-hosting.html">deployment checklist</a> and the repository <a href="https://github.com/AMG555/Kestrel/blob/main/docs/security-model.md" target="_blank" rel="noreferrer">security model</a>.</p>
+
+          </div>
+        <aside class="doc-aside">
+          <div class="doc-aside-card">
+            <h2>About Kestrel</h2>
+            <p>Kestrel is an open-source, self-hosted AI pentest workbench with evidence-bound findings, fail-closed scope, audit trails and audit-ready reports.</p>
+            <a class="button button-primary" href="https://demo.kestrel.run.place/">Try the bounded demo <span aria-hidden="true">→</span></a>
+            <p><a class="text-link" href="/self-hosting.html">Self-hosting guide <span aria-hidden="true">→</span></a></p>
+          </div>
+          <div class="doc-aside-card">
+            <h2>Authorized testing only</h2>
+            <p>Use security tooling only on systems you own or have explicit permission to test. A workbench records evidence; it does not grant authorization.</p>
+          </div>
+        </aside>
+        </div>
+      </article>
+
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-top">
+        <div class="footer-brand">
+          <a class="brand brand-footer" href="/" aria-label="Kestrel home">
+            <img src="/kestrel.svg" alt="" width="34" height="34" />
+            <span class="brand-name">Kestrel</span>
+          </a>
+          <p>Open-source, self-hosted AI pentest workbench for small security teams, independent consultants and AppSec engineers.</p>
+          <p class="license-line">Licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noreferrer">AGPL-3.0</a>.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Product</h3>
+          <a href="/#audience">Who it's for</a>
+          <a href="/#capabilities">Capabilities</a>
+          <a href="/#workflow">Workflow</a>
+          <a href="/#benchmarks">Benchmarks</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+
+        <div class="footer-col">
+          <h3>Try it</h3>
+          <a href="https://demo.kestrel.run.place/">Live demo</a>
+          <a href="https://github.com/AMG555/Kestrel/blob/main/INSTALL.md" target="_blank" rel="noreferrer">Install guide</a>
+          <a href="https://github.com/AMG555/Kestrel/blob/main/docs/README.md" target="_blank" rel="noreferrer">Documentation</a>
+          <a href="https://demo.kestrel.run.place/llms.txt">llms.txt</a>
+          <a href="https://demo.kestrel.run.place/llms-full.txt">llms-full.txt</a>
+        </div>
+
+        <div class="footer-col">
+          <h3>Resources</h3>
+          <a href="/features.html">Features</a>
+          <a href="/self-hosting.html">Self-hosting</a>
+          <a href="/use-cases.html">Use cases</a>
+          <a href="/faq.html">FAQ</a>
+          <a href="/demo.html">Bounded demo</a>
+        </div>
+
+        <div class="footer-col">
+          <h3>Project</h3>
+          <a href="https://github.com/AMG555/Kestrel" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/AMG555/Kestrel/releases" target="_blank" rel="noreferrer">Releases</a>
+          <a href="https://github.com/AMG555/Kestrel/blob/main/docs/attribution.md" target="_blank" rel="noreferrer">Attribution &amp; licensing</a>
+          <a href="https://github.com/AMG555/Kestrel/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">Contributing</a>
+        </div>
+      </div>
+
+      <div class="wrap footer-bottom">
+        <p>© <span data-current-year>2026</span> Kestrel Contributors. Kestrel is an independent project; product names are used for factual reference only.</p>
+        <p class="footer-warning">Authorized security testing only. Permission comes from the target owner, not from the tool.</p>
+      </div>
+    </footer>
+  </body>
+</html>

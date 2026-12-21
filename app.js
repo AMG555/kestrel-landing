@@ -1,4 +1,9 @@
 (() => {
+  const year = String(new Date().getFullYear())
+  document.querySelectorAll('[data-current-year]').forEach((node) => {
+    node.textContent = year
+  })
+
   const toggle = document.querySelector('.nav-toggle')
   const nav = document.getElementById('site-nav')
 

@@ -18,4 +18,4 @@ jobs:
           node-version: 22
 
       - name: Check landing page
-        run: node --test landing.test.mjs
+        run: node --test landing.test.mjs seo.test.mjs

@@ -15,13 +15,14 @@ python3 -m http.server 4173
 ## Checks
 
 ```bash
-node --test landing.test.mjs
+node --test landing.test.mjs seo.test.mjs
 ```
 
 The checks cover canonical metadata, structured data matching the visible FAQ,
-CTA targets, local asset references, safe external links, headers and
-honest-demo wording. Keep the hosted demo at <https://demo.kestrel.run.place>
-as a bounded showcase: it is not the full tool.
+CTA targets, local asset references, safe external links, headers, honest-demo
+wording, sitemap coverage, supporting pages and the hidden blog article set.
+Keep the hosted demo at <https://demo.kestrel.run.place> as a bounded showcase:
+it is not the full tool.
 
 ## Deploy
 

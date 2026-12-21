@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { dirname, join, relative, sep } from 'node:path'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const root = dirname(fileURLToPath(import.meta.url))
+const base = 'https://www.kestrel.run.place'
+const read = (name) => readFileSync(join(root, name), 'utf8')
+
+const walk = (dir) =>
+  readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    const rel = dir ? `${dir}/${entry.name}` : entry.name
+    if (entry.isDirectory()) return rel === '.git' || rel === '.github' ? [] : walk(rel)
+    return [rel]
+  })
+
+const htmlFiles = walk('').filter((file) => file.endsWith('.html')).sort()
+const supportFiles = ['features.html', 'self-hosting.html', 'use-cases.html', 'faq.html', 'demo.html']
+const blogFiles = htmlFiles.filter((file) => file.startsWith('blog/'))
+const pageFiles = htmlFiles
+
+const descriptionFor = (html) => html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1] ?? ''
+const titleFor = (html) => html.match(/<title>([^<]+)<\/title>/)?.[1] ?? ''
+const canonicalFor = (html) => html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/)?.[1] ?? ''
+const jsonLdFor = (html) =>
+  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]))
+    .flatMap((entry) => entry['@graph'] || [entry])
+
+test('sitemap lists every indexable page with canonical www URLs', () => {
+  const sitemap = read('sitemap.xml')
+  assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/)
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  assert.equal(new Set(locs).size, locs.length, 'duplicate sitemap URLs')
+  assert.ok(locs.length >= 36, `expected at least 36 URLs, got ${locs.length}`)
+  const expected = pageFiles.map((file) => (file === 'index.html' ? `${base}/` : `${base}/${file}`)).sort()
+  assert.deepEqual([...locs].sort(), expected)
+  assert.match(sitemap, /<lastmod>2026-12-21<\/lastmod>/)
+  assert.match(read('robots.txt'), /Sitemap: https:\/\/www\.kestrel\.run\.place\/sitemap\.xml/)
+})
+
+test('every page has complete, unique SEO metadata and shared assets', () => {
+  const titles = new Map()
+  const descriptions = new Map()
+  for (const file of pageFiles) {
+    const html = read(file)
+    const canonical = file === 'index.html' ? `${base}/` : `${base}/${file}`
+    const title = titleFor(html)
+    const description = descriptionFor(html)
+    assert.ok(title.length >= 25 && title.length <= 75, `${file}: title length ${title.length}`)
+    assert.ok(description.length >= 100 && description.length <= 170, `${file}: description length ${description.length}`)
+    assert.equal(canonicalFor(html), canonical, `${file}: canonical mismatch`)
+    assert.match(
+      html.replace(/\s+/g, ' '),
+      /<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/,
+    )
+    assert.match(html, new RegExp(`<meta property="og:url" content="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
+    assert.match(html, /<meta property="og:image" content="https:\/\/www\.kestrel\.run\.place\/og-image\.png"/)
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/)
+    assert.match(html, new RegExp(`<meta name="twitter:url" content="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
+    assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/kestrel\.svg"/)
+    assert.match(html, /<link rel="icon" type="image\/x-icon" href="\/favicon\.ico"/)
+    assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png"/)
+    assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest"/)
+    assert.match(html, /data-current-year/)
+    assert.ok(jsonLdFor(html).length >= 2, `${file}: missing JSON-LD`)
+    assert.ok(!titles.has(title), `${file}: duplicate title with ${titles.get(title)}`)
+    assert.ok(!descriptions.has(description), `${file}: duplicate description with ${descriptions.get(description)}`)
+    titles.set(title, file)
+    descriptions.set(description, file)
+  }
+})
+
+test('supporting pages exist and are linked from landing footer', () => {
+  const landing = read('index.html')
+  for (const file of supportFiles) {
+    assert.ok(existsSync(join(root, file)), `missing support page ${file}`)
+    assert.match(landing, new RegExp(`href="/${file.replace('.', '\\.')}"`), `landing does not link to ${file}`)
+  }
+})
+
+test('blog posts are hidden from landing/support navigation links but crawlable via sitemap', () => {
+  assert.ok(blogFiles.length >= 30, `expected at least 30 blog posts, got ${blogFiles.length}`)
+  for (const file of ['index.html', ...supportFiles]) {
+    const html = read(file)
+    assert.doesNotMatch(html, /<a\b[^>]*href="(?:\/|https:\/\/www\.kestrel\.run\.place\/)blog\//, `${file} must not link directly to blog posts`)
+  }
+  const blog = read(blogFiles[0])
+  assert.match(blog, /<nav class="breadcrumb" aria-label="Breadcrumb">/)
+  assert.doesNotMatch(blog, /<a\b[^>]*href="(?:\/|https:\/\/www\.kestrel\.run\.place\/)blog\//, 'blog posts must not cross-link directly')
+})
+
+test('blog posts carry BlogPosting structured data and substantial original content', () => {
+  for (const file of blogFiles) {
+    const html = read(file)
+    const nodes = jsonLdFor(html)
+    const article = nodes.find((node) => node['@type'] === 'BlogPosting')
+    assert.ok(article, `${file}: missing BlogPosting JSON-LD`)
+    assert.equal(article.url, `${base}/${file}`)
+    assert.equal(article.mainEntityOfPage['@id'], `${base}/${file}`)
+    assert.equal(article.datePublished, '2026-12-21')
+    assert.equal(article.inLanguage, 'en')
+    assert.ok(article.keywords.length > 10)
+    const text = html
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
+      .replace(/<style[\s\S]*?<\/style>/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    assert.ok(text.split(' ').length >= 250, `${file}: content too thin`)
+    assert.doesNotMatch(html, /\bTODO\b|\bFIXME\b|lorem ipsum/i)
+  }
+})
+
+test('current-year placeholder is updated by app.js on every page', () => {
+  const app = read('app.js')
+  assert.match(app, /new Date\(\)\.getFullYear\(\)/)
+  assert.match(app, /querySelectorAll\('\[data-current-year\]'\)/)
+  for (const file of pageFiles) {
+    assert.match(read(file), /© <span data-current-year>2026<\/span> Kestrel Contributors/, `${file}: missing dynamic year`)
+  }
+})
+
+test('SEO pages keep the honest demo boundary and avoid hosted-demo leakage', () => {
+  for (const file of pageFiles) {
+    const html = read(file)
+    assert.doesNotMatch(html, /KESTREL_DEMO_AI|sk-[a-zA-Z0-9]{8,}|demo[_-]?api[_-]?key/i, `${file}: possible secret leakage`)
+    if (file.startsWith('blog/') || supportFiles.includes(file)) {
+      assert.doesNotMatch(html, /<script[^>]+src="https?:/)
+      assert.doesNotMatch(html, /<link[^>]+href="https?:\/\/[^"]+"[^>]+rel="stylesheet"/)
+    }
+  }
+  const demo = read('demo.html')
+  assert.match(demo, /bounded showcase/i)
+  assert.match(demo, /never named/i)
+  assert.match(demo, /Authorized (?:security )?testing only/i)
+})
