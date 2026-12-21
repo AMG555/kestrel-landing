@@ -1,0 +1,425 @@
+# Kestrel — full site text
+
+> Open-source, self-hosted AI penetration testing workbench. Licensed AGPL-3.0. Authorized security testing only.
+
+## Home — https://www.kestrel.run.place/
+
+Open source · Self-hosted · Built for authorized testing
+AI pentesting that keeps the receipts.
+Kestrel puts an AI agent to work with the tools you already trust, enforces the scope you define,
+and binds each finding to the output that proved it. Your models, your targets, your evidence —
+on your infrastructure.
+Open the live demo →
+Self-host from GitHub
+No account needed for the demo. The hosted demo is a bounded showcase — self-host for the full tool.
+Single Go binary or Docker
+SQLite + embedded React console
+OpenAI-compatible & Anthropic channels
+AGPL-3.0 licensed
+Illustrative preview of a Kestrel finding receipt, showing scope, a tool execution, a finding,
+its evidence hash and verification verdict. Content is illustrative, not live data.
+kestrel / finding receipt
+Illustrative preview
+01 · Scope
+scope.yaml
+allow: https://shop.example.test
+fail-closed
+02 · Observed execution
+GET
+/account?id=42
+exit 0 · observed
+200 OK · 1,284 bytes captured
+bound to finding · source execution stored
+High
+IDOR on /account
+Proof strength: captured · verdict: verified
+SHA-256
+9f2c…a17e
+re-hash ok
+Audit chain
+append-only · hash-linked
+Exports
+MD · SARIF · PDF · JSON
+✓
+Evidence gate Unsupported claims refused
+#
+One canonical report Facts do not drift
+AGPL-3.0
+Open source, clean-room implementation
+1 binary
+Go server, embedded console, SQLite
+SARIF 2.1.0
+Plus Markdown, PDF, HTML, JSON, CEF, STIX
+MCP + shell
+Bring the tools you already run
+Who it is for
+Built for people who have to show their work.
+Kestrel fits authorized security work where scope, evidence and a reproducible record matter
+as much as the finding itself.
+Independent pentesters and consultants
+Run recurring authorized engagements from one self-hosted workbench: enforce target scope,
+keep evidence attached to findings, preserve retest history and hand over client-ready
+Markdown, PDF, HTML or SARIF reports.
+Small security teams
+Replace brittle scripts and scattered notes with one Go binary or Docker deployment, an
+embedded React console and SQLite. No mandatory cloud service and no external database.
+AppSec and DevSecOps engineers
+Map pull-request changes to scoped targets with diff-scope, gate CI on OASIS SARIF 2.1.0,
+and keep fixes traceable with retest history and append-only audit records.
+Bug bounty researchers and lab learners
+Practice and work inside a fail-closed scope with bundled loopback-only labs such as OWASP
+Juice Shop, DVWA and WebGoat, plus MCP and shell access to the tools you already trust.
+Capabilities
+A workbench, not a black box.
+Kestrel connects the agent, your tools, scope and evidence in one place — so a finding is
+something you can inspect, re-check and hand over.
+Findings bound to evidence
+Accepted findings can be tied to the exact tool output that produced them. Content-addressed
+SHA-256 receipts are stored with the record and re-hashed on export; a provenance gate refuses
+claims that never appeared in the run's observed output.
+Provenance gate for unsupported evidence
+Non-LLM verification oracle
+Proof strength shown beside status
+Scope that fails closed
+CIDR and domain allow-lists, DNS pinning and cloud-metadata blocking protect Kestrel's HTTP
+transports. Spawned commands get static argument scope checks; pair external tools with network
+isolation for hard egress control.
+An audit trail you can verify
+An append-only, hash-chained operation ledger records what happened. External signed checkpoints,
+optional Ed25519 provenance signatures, RBAC and human approvals sit alongside the work.
+One report, every format
+Markdown, PDF, HTML, JSON, OASIS SARIF 2.1.0, CEF and STIX 2.1 render from one canonical
+document, so the facts cannot drift between deliverables. Gate CI on gated or incomplete runs.
+Your tools, your models
+Federate MCP servers and shell tools, import Nmap, Nuclei and Burp output, and connect any
+OpenAI-compatible endpoint — including local Ollama — or Anthropic's Messages API. Kestrel
+orchestrates tools; it does not bundle a scanner suite.
+Review, retest, close
+Move findings through validated lifecycle transitions, keep retest history beside the original
+evidence, run bulk status updates with per-ID results, and preserve every change in the audit log.
+Guardrails on by default, not bolted on
+Human-in-the-loop approvals, interception rules, per-run budgets, a repeat-call guard and
+opt-in hardening are built into the workflow. The container tool sandbox, loopback MITM proxy,
+source scanning and propose-only auto-fix are default-off because they are high-privilege
+capabilities — and auto-fix never applies a patch to your source tree.
+How it works
+From scope to sign-off, the file keeps up.
+Every step leaves a durable record: what was in scope, what ran, what came back and what the
+evidence actually supports.
+01
+Declare the work
+Set targets and exclusions, add optional authorization receipts bound to byte-exact scope terms, and choose the agent mode and budget.
+02
+Let the agent work
+Watch tool calls stream in, approve sensitive actions through HITL, and let discovery and API plans give the run a map instead of a guess.
+03
+Keep the proof
+Tool output, arguments, targets and exit codes are recorded. Accepted findings carry captured evidence, a verdict and a content hash.
+04
+Ship and gate
+Export the canonical report, fail CI on gated or incomplete runs, and record retests without overwriting the original evidence.
+Honest completeness
+A run is explicitly complete or incomplete with named reasons. A findings-free incomplete run
+is never silently reported as clean.
+Read the security model →
+Evidence, not adjectives
+Honest numbers, with the misses attached.
+Kestrel's benchmark record separates blind discovery, gap-driven execution and deterministic
+checks. The prompts, findings, evidence hashes and scorer are committed so the numbers can be
+recomputed rather than trusted.
+Read the benchmark methodology →
+Open the raw results ↗
+Blind baseline 2026-12-15
+8 / 22
+Published Gin & Juice Shop entries found in the first blind five-pass run. Two false
+positives and the misses are listed in the record.
+Targeted gap closure 2026-12-17
+21 / 22
+Fresh database, eight gap-driven passes that named candidate classes. This measures execution
+and proof when pointed at a lead — it is not a blind recall number.
+Bounded single-run records on public training targets. The hosted demo and benchmarks are not
+the full tool.
+Live demo
+See the real agent work.
+Open the hosted demo and start a bounded run against Gin & Juice Shop, a target published
+for security testing. The same server, tools and agent as a self-hosted install — wrapped in a
+deliberately cautious showcase posture.
+Enter the live demo →
+What the demo allows ↗
+Bounded showcase
+Not the full tool
+Use the demo to see whether Kestrel is worth installing. Self-host for real engagements.
+— One shared free-tier container; may cold-start
+— Ephemeral storage; data resets on redeploy
+— 60 agent rounds and 2,000 characters per run
+— Shared hourly budgets and a concurrency cap
+— One fixed target; console is read-only outside a run
+— The demo model is never named; no keys or provider settings are exposed
+Self-host the full workbench
+Your targets. Your models. Your database.
+A single Go binary with an embedded React console and SQLite — or Docker Compose. No mandatory
+cloud dependency, no per-seat platform, no shared run caps.
+Any authorized targets, scope files and API specifications
+Persistent projects, assets, evidence, retests and history
+Your configured model channels, tools, MCP servers and workflows
+Full console: browser sessions, traffic capture, exports, RBAC and audit
+View on GitHub ↗
+Read the install guide
+quick start / source
+Copy
+$ git clone https://github.com/AMG555/Kestrel.git
+$ cd Kestrel
+$ chmod +x run.sh
+$ ./run.sh
+Go 1.26+ and a C compiler, or use Docker below. Node 22+ only if you rebuild the console.
+quick start / container
+Copy
+$ git clone https://github.com/AMG555/Kestrel.git
+$ cd Kestrel
+$ docker compose up
+First start prints the one-time admin password. The shipped config serves HTTPS with a self-signed certificate on :8080 .
+FAQ
+Straight answers before you install.
+More detail lives in the documentation and the
+honest comparison .
+Does Kestrel replace a penetration tester or bundle its own scanners?
+No. Kestrel is a workbench: the agent drives tools you register and authorize through MCP or the
+shell, and can ingest results you already captured from Nmap, Nuclei or Burp. It does not ship a
+monolithic scanner suite, and findings still need human review before sign-off.
+Can Kestrel run fully self-hosted, including with local models?
+Yes. Kestrel ships as a single Go binary or Docker Compose deployment with an embedded React
+console and SQLite, with no mandatory cloud dependency. Connect any OpenAI-compatible endpoint —
+including a local Ollama, vLLM or LM Studio server through its /v1 API — or
+Anthropic's Messages API. There is no offline rule-based stub; runs require a real reachable channel.
+How exactly does Kestrel enforce scope?
+Scope is enforced fail-closed in Kestrel's HTTP transports: CIDR and domain allow-lists, DNS
+pinning, cloud-metadata and link-local blocking. Spawned CLI arguments get a static scope check.
+External processes open their own sockets, so hard isolation should add a network namespace or
+container egress policy.
+Does Kestrel prove that a finding is real?
+Accepted findings can be bound to the exact tool output that produced them, content-addressed
+with SHA-256 and re-hashed on read and export. A provenance gate refuses or caps high and critical
+claims that admit blocked, skipped, source-only or configuration-only validation, and a non-LLM
+verification oracle can re-check class-aware probes where configured. A finding marked verified
+still needs human review before sign-off.
+Does Kestrel work with Nmap, Nuclei, Burp and custom MCP tools?
+Yes. Kestrel is an orchestrator: the agent drives external tools registered through MCP servers
+or the shell, and can ingest findings and output you already captured from Nmap, Nuclei or Burp.
+The core deliberately ships no monolithic scanner or exploitation suite, and high-risk tool
+classes stay out of the default tool set.
+Is the hosted demo the full tool?
+No. The demo is a bounded showcase: one shared container, ephemeral data, a fixed published test
+target, a 60-round / 2,000-character cap, hourly budgets and a read-only console outside the run.
+Self-hosting unlocks any authorized target, persistent data, your own models and the full console.
+Is it free and open source?
+Yes. Kestrel is licensed under AGPL-3.0 as an independent clean-room project. Third-party
+dependencies keep their own licenses; the attribution and licensing boundary is recorded in the
+repository.
+Can I use Kestrel on any target?
+Only systems you own or are explicitly authorized to test. Permission comes from the target's
+owner, not from the tool. The bundled labs and the hosted demo use deliberately vulnerable test
+targets for exactly that reason.
+Can Kestrel test authenticated applications?
+Yes. kestrel auth login saves a cookie-only session with 0600
+permissions and kestrel auth validate re-proves it before a run; live web tools can
+use the session through the ${KESTREL_AUTH_COOKIES} placeholder. Findings still need
+human review and explicit authorization from the target owner.
+How does Kestrel integrate with CI/CD?
+Kestrel exports OASIS SARIF 2.1.0 with distinct clean, gated-findings and incomplete-assessment
+exit outcomes, alongside Markdown, PDF, HTML, JSON, CEF and STIX 2.1. A composite GitHub Action
+and GitLab CI example are included, and diff-scope maps pull-request changes to scoped targets.
+The GitHub Action reports and gates findings already stored in Kestrel; it is not a standalone
+scanner.
+Ready when you are
+Bring your own targets. Keep your own evidence.
+Try the bounded demo →
+Self-host Kestrel ↗
+
+## Features — https://www.kestrel.run.place/features
+
+Kestrel / Features
+Kestrel Features — Evidence-Bound AI Pentest Workbench
+Explore Kestrel features: evidence-bound findings, fail-closed scope, hash-chained audit trails, SARIF reports, MCP tools and self-hosted deployment.
+Kestrel is a self-hosted workbench for authorized security testing. It connects an AI agent to the tools you already run, keeps every action inside a declared scope and ties accepted findings to the exact output that supports them. Rather than shipping a monolithic scanner suite, it orchestrates external tools over MCP or the shell and preserves a durable record of what happened.
+Evidence-bound findings
+A finding is only useful when someone else can inspect the proof. Kestrel lets accepted findings bind to the tool output that produced them. That evidence is content-addressed with SHA-256, stored beside the finding and re-hashed when the record is read or exported. A provenance gate refuses or caps high and critical claims that admit blocked, skipped, source-only or configuration-only validation.
+SHA-256 receipts attached to accepted findings
+Provenance gate for unsupported claims
+Non-LLM verification oracle for class-aware checks where configured
+Proof strength shown alongside finding status
+Scope that fails closed
+Scope is not a suggestion in a prompt. Kestrel enforces CIDR and domain allow-lists in its HTTP transports, pins DNS lookups, blocks cloud-metadata and link-local destinations, and checks spawned CLI arguments statically. External processes open their own sockets, so hard isolation should add a network namespace or container egress policy. The workbench makes the boundary explicit instead of pretending a prompt alone enforces it.
+Audit trail and verification
+An append-only, hash-chained operation ledger records what happened during the engagement. You can add external signed checkpoints and optional Ed25519 provenance signatures. Human-in-the-loop approvals, RBAC and interception rules sit around the agent workflow so sensitive actions stay reviewable.
+One canonical report, many formats
+Markdown, PDF, HTML, JSON, OASIS SARIF 2.1.0, CEF and STIX 2.1 render from one canonical document. That prevents facts from drifting between the report a client reads, the file an automation pipeline consumes and the evidence the audit trail references. Runs are explicitly complete or incomplete with named reasons; a findings-free incomplete run is never silently reported as clean.
+Tools, models and lifecycle
+Federate MCP servers and shell tools, import Nmap, Nuclei or Burp output, and connect any OpenAI-compatible endpoint including local Ollama, vLLM or LM Studio through its /v1 API, or Anthropic's Messages API. Findings move through validated lifecycle transitions with retest history preserved beside the original evidence. Bulk updates report per-ID results and every change stays in the audit log.
+Guardrails on by default
+Human-in-the-loop approvals, per-run budgets, a repeat-call guard and opt-in hardening are part of the workflow. Higher-privilege features such as the container tool sandbox, loopback MITM proxy, source scanning and propose-only auto-fix are default-off. Auto-fix never applies a patch to your source tree.
+Independent consultants
+Run recurring authorized engagements with scope, evidence, retests and client-ready reports in one place.
+Small security teams
+Deploy one Go binary or Docker Compose with an embedded React console and SQLite. No mandatory cloud service.
+AppSec and DevSecOps
+Map pull-request changes to scoped targets with diff-scope and gate CI on SARIF 2.1.0 output.
+Bug bounty and labs
+Practice inside a fail-closed scope with loopback-only labs and the tools you already trust.
+Kestrel is not a replacement for a penetration tester and does not bundle its own scanner suite. It is an orchestrator and evidence system for people who have to show their work. Read the FAQ , the self-hosting guide or the use cases for more detail.
+See the workflow
+Try the bounded hosted demo against one fixed training target, or read how to self-host the full workbench.
+Open the demo →
+Self-hosting guide →
+Open source
+Kestrel is an independent clean-room project licensed under AGPL-3.0. Review the source, releases and benchmark record on GitHub.
+View on GitHub ↗
+
+## Self-hosting — https://www.kestrel.run.place/self-hosting
+
+Kestrel / Self-hosting
+Self-Hosting Kestrel — Requirements, Docker and Binary Setup
+Deploy Kestrel yourself as a single Go binary or Docker Compose stack with SQLite, local or remote model channels, persistent evidence and full console access.
+Kestrel ships as a single Go binary with an embedded React console and SQLite, or as a Docker Compose deployment. No mandatory cloud dependency, no per-seat platform and no shared run caps. Your targets, model channels, tools, evidence and audit history stay in your environment.
+Requirements
+Source build: Go 1.26+ and a C compiler.
+Container path: Docker with Compose.
+Console rebuild: Node.js 22+ only if you want to rebuild the embedded console.
+Model channel: any reachable OpenAI-compatible endpoint (including a local Ollama, vLLM or LM Studio server through its /v1 API) or Anthropic's Messages API. There is no offline rule-based stub; a run needs a real reachable channel.
+Quick start from source
+git clone https://github.com/AMG555/Kestrel.git
+cd Kestrel
+chmod +x run.sh
+./run.sh
+Quick start with Docker Compose
+git clone https://github.com/AMG555/Kestrel.git
+cd Kestrel
+docker compose up
+First start prints a one-time admin password. The shipped configuration serves HTTPS with a self-signed certificate on :8080 ; put a trusted reverse proxy in front for team access or integrate it with your existing ingress.
+What self-hosting unlocks
+Any authorized targets, scope files and API specifications.
+Persistent projects, assets, evidence, retests and history.
+Your configured model channels, tools, MCP servers and workflows.
+The full console: browser sessions, traffic capture, exports, RBAC and audit.
+No shared hourly budgets, fixed demo target or read-only console restrictions.
+Deployment checklist
+Define the authorization boundary in writing before any run begins.
+Configure model channels deliberately; do not assume a hosted demo model maps to your production needs.
+Restrict network egress at the container or host level when you run untrusted external tools.
+Protect the admin credential, enable HTTPS behind a trusted proxy and review RBAC roles.
+Back up the SQLite database and evidence store, and test restore procedures.
+Keep high-privilege features such as container tool sandboxing, loopback MITM proxy, source scanning and propose-only auto-fix off unless you have reviewed their risks.
+Remember that external CLI processes open their own sockets; pair Kestrel's fail-closed HTTP scope controls with network isolation for hard egress control.
+Start with the bounded demo
+The hosted demo is a deliberately cautious showcase with one shared container, ephemeral storage, one fixed published test target, a 60-round and 2,000-character run cap, hourly budgets and a read-only console outside a run. It is useful for seeing the workflow, but it is not the full tool. Read what the bounded demo includes before deciding whether to self-host.
+Next steps
+Review the official install guide , the security model and the documentation index in the repository. The code is licensed under AGPL-3.0 as an independent clean-room project.
+See the workflow
+Try the bounded hosted demo against one fixed training target, or read how to self-host the full workbench.
+Open the demo →
+Self-hosting guide →
+Open source
+Kestrel is an independent clean-room project licensed under AGPL-3.0. Review the source, releases and benchmark record on GitHub.
+View on GitHub ↗
+
+## Use cases — https://www.kestrel.run.place/use-cases
+
+Kestrel / Use cases
+Kestrel Use Cases — Authorized Pentesting, AppSec and DevSecOps
+See how independent pentesters, small security teams, AppSec engineers and bug bounty researchers use Kestrel for scoped, evidence-bound security testing.
+Kestrel fits authorized security work where scope, evidence and a reproducible record matter as much as the finding itself. The workbench is intentionally not a turnkey scanner or exploitation suite; it coordinates tools and people around a defensible process.
+Independent pentesters and consultants
+Run recurring authorized engagements from one self-hosted workbench. Declare targets and exclusions, keep evidence attached to findings, preserve retest history and hand over client-ready Markdown, PDF, HTML or SARIF reports. Content-addressed evidence receipts and a hash-chained audit log make it easier to answer “where did this finding come from?” months later.
+Small security teams
+Replace brittle scripts and scattered notes with a single Go binary or Docker deployment, an embedded React console and SQLite. There is no mandatory cloud service or external database. Connect the model channel you already approve, register the MCP servers and shell tools you already run, and keep findings, retests and audit records on your infrastructure.
+AppSec and DevSecOps engineers
+Map pull-request changes to scoped targets with diff-scope, gate CI on OASIS SARIF 2.1.0 output and keep fixes traceable with retest history. Distinct clean, gated-findings and incomplete-assessment outcomes prevent a missing or incomplete run from masquerading as a clean result. The composite GitHub Action reports and gates findings already stored in Kestrel; it is not a standalone scanner.
+Bug bounty researchers and lab learners
+Practice and work inside a fail-closed scope with bundled loopback-only labs such as OWASP Juice Shop, DVWA and WebGoat. Use human-in-the-loop approvals to slow down sensitive actions, review execution logs and learn how evidence-backed findings are assembled. Always confirm program rules and authorization before testing any target outside a local lab.
+Worked workflow
+Declare the work: set targets and exclusions, attach optional authorization receipts bound to byte-exact scope terms, and choose agent mode and budget.
+Run with oversight: watch tool calls stream in, approve sensitive actions through HITL, and use discovery and API plans to give the run a map.
+Keep the proof: tool output, arguments, targets and exit codes are recorded; accepted findings carry captured evidence, a verdict and a content hash.
+Ship and gate: export the canonical report, fail CI on gated or incomplete runs and record retests without overwriting original evidence.
+What Kestrel is not
+It does not replace a penetration tester or human sign-off.
+It does not bundle a monolithic scanner or exploitation suite.
+It does not grant authorization to test a target.
+It does not make the hosted demo the full tool; real engagements should self-host.
+Explore the feature set or deployment options to decide where Kestrel fits in your workflow.
+See the workflow
+Try the bounded hosted demo against one fixed training target, or read how to self-host the full workbench.
+Open the demo →
+Self-hosting guide →
+Open source
+Kestrel is an independent clean-room project licensed under AGPL-3.0. Review the source, releases and benchmark record on GitHub.
+View on GitHub ↗
+
+## FAQ — https://www.kestrel.run.place/faq
+
+Kestrel / FAQ
+Kestrel FAQ — Scope, Evidence, Self-Hosting and Demo
+Answers about Kestrel scope enforcement, evidence-bound findings, supported tools and models, CI/CD exports and the bounded hosted demo.
+Straight answers about what Kestrel is, how scope and evidence work, and what the hosted demo includes. More detail lives in the repository FAQ documentation .
+Common questions
+Does Kestrel replace a penetration tester or bundle its own scanners?
+No. Kestrel is a workbench: the agent drives tools you register and authorize through MCP or the shell, and can ingest results you already captured from Nmap, Nuclei or Burp. It does not ship a monolithic scanner suite, and findings still need human review before sign-off.
+Can Kestrel run fully self-hosted, including with local models?
+Yes. Kestrel ships as a single Go binary or Docker Compose deployment with an embedded React console and SQLite, with no mandatory cloud dependency. Connect any OpenAI-compatible endpoint — including a local Ollama, vLLM or LM Studio server through its /v1 API — or Anthropic's Messages API. There is no offline rule-based stub; runs require a real reachable channel.
+How exactly does Kestrel enforce scope?
+Scope is enforced fail-closed in Kestrel's HTTP transports: CIDR and domain allow-lists, DNS pinning, cloud-metadata and link-local blocking. Spawned CLI arguments get a static scope check. External processes open their own sockets, so hard isolation should add a network namespace or container egress policy.
+Does Kestrel prove that a finding is real?
+Accepted findings can be bound to the exact tool output that produced them, content-addressed with SHA-256 and re-hashed on read and export. A provenance gate refuses or caps high and critical claims that admit blocked, skipped, source-only or configuration-only validation, and a non-LLM verification oracle can re-check class-aware probes where configured. A finding marked verified still needs human review before sign-off.
+Does Kestrel work with Nmap, Nuclei, Burp and custom MCP tools?
+Yes. Kestrel is an orchestrator: the agent drives external tools registered through MCP servers or the shell, and can ingest findings and output you already captured from Nmap, Nuclei or Burp. The core deliberately ships no monolithic scanner or exploitation suite, and high-risk tool classes stay out of the default tool set.
+Is the hosted demo the full tool?
+No. The demo is a bounded showcase: one shared container, ephemeral data, a fixed published test target, a 60-round / 2,000-character cap, hourly budgets and a read-only console outside the run. Self-hosting unlocks any authorized target, persistent data, your own models and the full console.
+Is it free and open source?
+Yes. Kestrel is licensed under AGPL-3.0 as an independent clean-room project. Third-party dependencies keep their own licenses; the attribution and licensing boundary is recorded in the repository.
+Can I use Kestrel on any target?
+Only systems you own or are explicitly authorized to test. Permission comes from the target's owner, not from the tool. The bundled labs and the hosted demo use deliberately vulnerable test targets for exactly that reason.
+Can Kestrel test authenticated applications?
+Yes. kestrel auth login saves a cookie-only session with 0600 permissions and kestrel auth validate re-proves it before a run; live web tools can use the session through the ${KESTREL_AUTH_COOKIES} placeholder. Findings still need human review and explicit authorization from the target owner.
+How does Kestrel integrate with CI/CD?
+Kestrel exports OASIS SARIF 2.1.0 with distinct clean, gated-findings and incomplete-assessment exit outcomes, alongside Markdown, PDF, HTML, JSON, CEF and STIX 2.1. A composite GitHub Action and GitLab CI example are included, and diff-scope maps pull-request changes to scoped targets. The GitHub Action reports and gates findings already stored in Kestrel; it is not a standalone scanner.
+Where should I start?
+Open the bounded hosted demo to see the workflow against one fixed training target, then read the self-hosting guide for real authorized engagements. The features page explains evidence binding, scope enforcement, reporting and guardrails in more detail.
+See the workflow
+Try the bounded hosted demo against one fixed training target, or read how to self-host the full workbench.
+Open the demo →
+Self-hosting guide →
+Open source
+Kestrel is an independent clean-room project licensed under AGPL-3.0. Review the source, releases and benchmark record on GitHub.
+View on GitHub ↗
+
+## Bounded demo — https://www.kestrel.run.place/demo
+
+Kestrel / Demo
+Kestrel Bounded Hosted Demo — What It Includes and Limits
+The hosted Kestrel demo is a bounded showcase with one fixed training target, ephemeral storage, short run caps and no exposed model settings.
+The hosted demo is a bounded showcase, not the full tool. It lets you open a real Kestrel agent run against Gin & Juice Shop, a target published for security testing, so you can judge whether the workflow is worth installing. Self-host for real engagements.
+What the demo includes
+The real Kestrel workflow against one fixed published test target.
+A read-only console outside a run so you can inspect what happened.
+Enough of the agent and tool loop to see tool calls, findings, evidence and reports.
+Deliberate limits
+One shared free-tier container; it may cold-start.
+Ephemeral storage; data resets on redeploy.
+60 agent rounds and a 2,000-character cap per run.
+Shared hourly budgets and a concurrency cap.
+One fixed target; the console is read-only outside a run.
+The demo model is never named; no keys or provider settings are exposed.
+Why the limits exist
+A public demo has to be safe and sustainable for everyone using it. Fixed scope, short budgets and ephemeral data make the showcase predictable without pretending it is a production deployment. They also keep the emphasis on the part that matters: whether evidence-bound findings and audit-ready reporting fit your authorized testing workflow.
+What the demo is not
+It is not a place to test arbitrary targets, store client data, choose arbitrary model channels or rely on persistent projects. It does not replace reading the demo documentation or the security model .
+Self-host the full workbench
+A self-hosted install gives you any authorized targets, persistent projects and evidence, your configured model channels and tools, browser sessions, traffic capture, exports, RBAC and audit, with no shared run caps. See the self-hosting guide for requirements and quick-start commands.
+Try it responsibly
+Use the demo only against the fixed target it provides. For anything else, test only systems you own or are explicitly authorized to test. Permission comes from the target owner, not from the tool.
+See the workflow
+Try the bounded hosted demo against one fixed training target, or read how to self-host the full workbench.
+Open the demo →
+Self-hosting guide →
+Open source
+Kestrel is an independent clean-room project licensed under AGPL-3.0. Review the source, releases and benchmark record on GitHub.
+View on GitHub ↗

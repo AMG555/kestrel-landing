@@ -1,0 +1,28 @@
+# Kestrel
+
+> Open-source, self-hosted AI penetration testing workbench. Run your existing tools, keep scope fail-closed, bind accepted findings to SHA-256 evidence and export audit-ready reports. Licensed under AGPL-3.0.
+
+Kestrel is a single Go binary with SQLite persistence for small security teams, independent consultants and AppSec engineers. It orchestrates MCP servers and shell tools, supports OpenAI-compatible endpoints and local models, records an append-only hash-chained audit trail, and renders Markdown, PDF, HTML, JSON, SARIF 2.1.0, CEF and STIX 2.1 from one canonical report.
+
+## Site pages
+
+- [Home](https://www.kestrel.run.place/): product overview, workflow, benchmarks, bounded demo, self-hosting and FAQ.
+- [Features](https://www.kestrel.run.place/features): evidence-bound findings, fail-closed scope, audit trail, report formats, tools and guardrails.
+- [Self-hosting](https://www.kestrel.run.place/self-hosting): build requirements, single-binary and Docker setup, storage and network notes.
+- [Use cases](https://www.kestrel.run.place/use-cases): authorized penetration testing, AppSec and DevSecOps workflows.
+- [FAQ](https://www.kestrel.run.place/faq): scope, evidence, model and tool support, reports, CI/CD and the hosted demo limits.
+- [Bounded demo](https://www.kestrel.run.place/demo): one fixed training target, ephemeral storage and honest limits of the hosted showcase.
+
+## Project and documentation
+
+- [Source repository](https://github.com/AMG555/Kestrel)
+- [Install guide](https://github.com/AMG555/Kestrel/blob/main/INSTALL.md)
+- [Documentation index](https://github.com/AMG555/Kestrel/blob/main/docs/README.md)
+- [Live docs llms.txt](https://demo.kestrel.run.place/llms.txt)
+- [Live docs llms-full.txt](https://demo.kestrel.run.place/llms-full.txt)
+- [Sitemap](https://www.kestrel.run.place/sitemap.xml)
+
+## Notes
+
+- Authorized security testing only. Permission comes from the target owner, not from the tool.
+- The hosted demo is a bounded showcase, not the full self-hosted workbench.

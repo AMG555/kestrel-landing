@@ -18,7 +18,7 @@ const walk = (dir) =>
 const htmlFiles = walk('').filter((file) => file.endsWith('.html')).sort()
 const supportFiles = ['features.html', 'self-hosting.html', 'use-cases.html', 'faq.html', 'demo.html']
 const blogFiles = htmlFiles.filter((file) => file.startsWith('blog/'))
-const pageFiles = htmlFiles
+const pageFiles = htmlFiles.filter((file) => file !== '404.html')
 const pageUrl = (file) => (file === 'index.html' ? `${base}/` : `${base}/${file.replace(/\.html$/, '')}`)
 
 const descriptionFor = (html) => html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1] ?? ''
@@ -105,6 +105,10 @@ test('blog posts carry BlogPosting structured data and substantial original cont
     assert.equal(article.datePublished, '2026-12-21')
     assert.equal(article.inLanguage, 'en')
     assert.ok(article.keywords.length > 10)
+    assert.match(html, /<meta property="article:published_time" content="2026-12-21T00:00:00Z" \/>/)
+    assert.match(html, /<meta property="article:modified_time" content="2026-12-21T00:00:00Z" \/>/)
+    assert.match(html, /<meta property="article:section" content="Engineering notes" \/>/)
+    assert.match(html, /<meta property="article:author" content="Kestrel Contributors" \/>/)
     const text = html
       .replace(/<script[\s\S]*?<\/script>/g, ' ')
       .replace(/<style[\s\S]*?<\/style>/g, ' ')
@@ -116,6 +120,32 @@ test('blog posts carry BlogPosting structured data and substantial original cont
   }
 })
 
+test('custom 404 page is noindex and excluded from sitemap', () => {
+  assert.ok(existsSync(join(root, '404.html')), 'missing custom 404 page')
+  const html = read('404.html')
+  assert.match(html, /<meta name="robots" content="noindex, follow" \/>/)
+  assert.doesNotMatch(html, /<link rel="canonical"/)
+  assert.doesNotMatch(html, /href="(?:\/|https:\/\/www\.kestrel\.run\.place\/)blog\//)
+  assert.match(html, /data-current-year/)
+  assert.doesNotMatch(read('sitemap.xml'), /404/)
+})
+
+test('machine-readable indexes exist and are served locally', () => {
+  const llms = read('llms.txt')
+  const full = read('llms-full.txt')
+  assert.match(llms, /^# Kestrel/)
+  assert.match(llms, /https:\/\/www\.kestrel\.run\.place\/sitemap\.xml/)
+  assert.match(full, /^# Kestrel/)
+  assert.ok(llms.length > 500 && full.length > 5000)
+  for (const file of pageFiles) {
+    const html = read(file)
+    assert.match(html, /<link rel="alternate" type="text\/plain" title="Kestrel llms\.txt" href="\/llms\.txt" \/>/)
+    assert.match(html, /<link rel="alternate" type="text\/plain" title="Kestrel llms-full\.txt" href="\/llms-full\.txt" \/>/)
+    assert.match(html, /<a href="\/llms\.txt">llms\.txt<\/a>/)
+    assert.match(html, /<a href="\/llms-full\.txt">llms-full\.txt<\/a>/)
+  }
+})
+
 test('current-year placeholder is updated by app.js on every page', () => {
   const app = read('app.js')
   assert.match(app, /new Date\(\)\.getFullYear\(\)/)
@@ -123,7 +153,7 @@ test('current-year placeholder is updated by app.js on every page', () => {
   assert.match(app, /scheduleYearRollover/)
   assert.match(app, /visibilitychange/)
   assert.match(app, /addEventListener\('focus', setCurrentYear\)/)
-  for (const file of pageFiles) {
+  for (const file of [...pageFiles, '404.html']) {
     assert.match(read(file), /© <span data-current-year>2026<\/span> Kestrel Contributors/, `${file}: missing dynamic year`)
   }
 })
