@@ -19,6 +19,7 @@ const htmlFiles = walk('').filter((file) => file.endsWith('.html')).sort()
 const supportFiles = ['features.html', 'self-hosting.html', 'use-cases.html', 'faq.html', 'demo.html']
 const blogFiles = htmlFiles.filter((file) => file.startsWith('blog/'))
 const pageFiles = htmlFiles
+const pageUrl = (file) => (file === 'index.html' ? `${base}/` : `${base}/${file.replace(/\.html$/, '')}`)
 
 const descriptionFor = (html) => html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1] ?? ''
 const titleFor = (html) => html.match(/<title>([^<]+)<\/title>/)?.[1] ?? ''
@@ -34,7 +35,7 @@ test('sitemap lists every indexable page with canonical www URLs', () => {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
   assert.equal(new Set(locs).size, locs.length, 'duplicate sitemap URLs')
   assert.ok(locs.length >= 36, `expected at least 36 URLs, got ${locs.length}`)
-  const expected = pageFiles.map((file) => (file === 'index.html' ? `${base}/` : `${base}/${file}`)).sort()
+  const expected = pageFiles.map(pageUrl).sort()
   assert.deepEqual([...locs].sort(), expected)
   assert.match(sitemap, /<lastmod>2026-12-21<\/lastmod>/)
   assert.match(read('robots.txt'), /Sitemap: https:\/\/www\.kestrel\.run\.place\/sitemap\.xml/)
@@ -45,7 +46,7 @@ test('every page has complete, unique SEO metadata and shared assets', () => {
   const descriptions = new Map()
   for (const file of pageFiles) {
     const html = read(file)
-    const canonical = file === 'index.html' ? `${base}/` : `${base}/${file}`
+    const canonical = pageUrl(file)
     const title = titleFor(html)
     const description = descriptionFor(html)
     assert.ok(title.length >= 25 && title.length <= 75, `${file}: title length ${title.length}`)
@@ -76,7 +77,7 @@ test('supporting pages exist and are linked from landing footer', () => {
   const landing = read('index.html')
   for (const file of supportFiles) {
     assert.ok(existsSync(join(root, file)), `missing support page ${file}`)
-    assert.match(landing, new RegExp(`href="/${file.replace('.', '\\.')}"`), `landing does not link to ${file}`)
+    assert.match(landing, new RegExp(`href="/${file.replace(/\.html$/, '')}"`), `landing does not link to ${file}`)
   }
 })
 
@@ -97,8 +98,8 @@ test('blog posts carry BlogPosting structured data and substantial original cont
     const nodes = jsonLdFor(html)
     const article = nodes.find((node) => node['@type'] === 'BlogPosting')
     assert.ok(article, `${file}: missing BlogPosting JSON-LD`)
-    assert.equal(article.url, `${base}/${file}`)
-    assert.equal(article.mainEntityOfPage['@id'], `${base}/${file}`)
+    assert.equal(article.url, pageUrl(file))
+    assert.equal(article.mainEntityOfPage['@id'], pageUrl(file))
     assert.equal(article.datePublished, '2026-12-21')
     assert.equal(article.inLanguage, 'en')
     assert.ok(article.keywords.length > 10)

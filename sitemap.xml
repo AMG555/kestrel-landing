@@ -7,217 +7,217 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/features.html</loc>
+    <loc>https://www.kestrel.run.place/features</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/self-hosting.html</loc>
+    <loc>https://www.kestrel.run.place/self-hosting</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/use-cases.html</loc>
+    <loc>https://www.kestrel.run.place/use-cases</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/faq.html</loc>
+    <loc>https://www.kestrel.run.place/faq</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/demo.html</loc>
+    <loc>https://www.kestrel.run.place/demo</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/what-is-ai-penetration-testing-workbench.html</loc>
+    <loc>https://www.kestrel.run.place/blog/what-is-ai-penetration-testing-workbench</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/evidence-bound-security-findings.html</loc>
+    <loc>https://www.kestrel.run.place/blog/evidence-bound-security-findings</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/fail-closed-scope-enforcement.html</loc>
+    <loc>https://www.kestrel.run.place/blog/fail-closed-scope-enforcement</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/hash-chained-audit-trail-security-testing.html</loc>
+    <loc>https://www.kestrel.run.place/blog/hash-chained-audit-trail-security-testing</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/sarif-2-1-export-guide.html</loc>
+    <loc>https://www.kestrel.run.place/blog/sarif-2-1-export-guide</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/self-hosted-ai-pentest-architecture.html</loc>
+    <loc>https://www.kestrel.run.place/blog/self-hosted-ai-pentest-architecture</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/authorized-bug-bounty-triage-workflow.html</loc>
+    <loc>https://www.kestrel.run.place/blog/authorized-bug-bounty-triage-workflow</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/writing-scope-yaml-security-tests.html</loc>
+    <loc>https://www.kestrel.run.place/blog/writing-scope-yaml-security-tests</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/human-in-the-loop-approvals-ai-security.html</loc>
+    <loc>https://www.kestrel.run.place/blog/human-in-the-loop-approvals-ai-security</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/mcp-tool-federation-security-workbench.html</loc>
+    <loc>https://www.kestrel.run.place/blog/mcp-tool-federation-security-workbench</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents.html</loc>
+    <loc>https://www.kestrel.run.place/blog/ssrf-cloud-metadata-protection-ai-agents</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/dns-pinning-security-tooling.html</loc>
+    <loc>https://www.kestrel.run.place/blog/dns-pinning-security-tooling</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/reproducible-security-reports-sha-256-evidence.html</loc>
+    <loc>https://www.kestrel.run.place/blog/reproducible-security-reports-sha-256-evidence</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/choosing-security-report-formats-markdown-sarif-stix-cef.html</loc>
+    <loc>https://www.kestrel.run.place/blog/choosing-security-report-formats-markdown-sarif-stix-cef</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/ci-cd-security-gating-github-actions.html</loc>
+    <loc>https://www.kestrel.run.place/blog/ci-cd-security-gating-github-actions</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/local-llm-self-hosted-pentesting.html</loc>
+    <loc>https://www.kestrel.run.place/blog/local-llm-self-hosted-pentesting</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/openai-compatible-model-endpoints-security.html</loc>
+    <loc>https://www.kestrel.run.place/blog/openai-compatible-model-endpoints-security</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/prompt-injection-risks-security-agents.html</loc>
+    <loc>https://www.kestrel.run.place/blog/prompt-injection-risks-security-agents</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/authenticated-application-testing-cookie-sessions.html</loc>
+    <loc>https://www.kestrel.run.place/blog/authenticated-application-testing-cookie-sessions</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/browser-sessions-network-capture-pentest-workbench.html</loc>
+    <loc>https://www.kestrel.run.place/blog/browser-sessions-network-capture-pentest-workbench</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/multi-identity-access-comparison-idor-testing.html</loc>
+    <loc>https://www.kestrel.run.place/blog/multi-identity-access-comparison-idor-testing</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/clean-room-agpl-security-tooling.html</loc>
+    <loc>https://www.kestrel.run.place/blog/clean-room-agpl-security-tooling</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/pentest-workbench-vs-scanner-suite.html</loc>
+    <loc>https://www.kestrel.run.place/blog/pentest-workbench-vs-scanner-suite</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/non-llm-verification-oracle-findings.html</loc>
+    <loc>https://www.kestrel.run.place/blog/non-llm-verification-oracle-findings</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/sqlite-single-binary-security-workbench-deployment.html</loc>
+    <loc>https://www.kestrel.run.place/blog/sqlite-single-binary-security-workbench-deployment</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/rbac-approval-workflows-security-workbench.html</loc>
+    <loc>https://www.kestrel.run.place/blog/rbac-approval-workflows-security-workbench</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/ephemeral-storage-bounded-demo-security.html</loc>
+    <loc>https://www.kestrel.run.place/blog/ephemeral-storage-bounded-demo-security</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/docker-compose-self-hosting-security-checklist.html</loc>
+    <loc>https://www.kestrel.run.place/blog/docker-compose-self-hosting-security-checklist</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/go-single-binary-deployment-build-requirements.html</loc>
+    <loc>https://www.kestrel.run.place/blog/go-single-binary-deployment-build-requirements</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/audit-ready-penetration-test-reports.html</loc>
+    <loc>https://www.kestrel.run.place/blog/audit-ready-penetration-test-reports</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kestrel.run.place/blog/bounded-demo-vs-self-hosted-workbench.html</loc>
+    <loc>https://www.kestrel.run.place/blog/bounded-demo-vs-self-hosted-workbench</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

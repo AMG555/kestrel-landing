@@ -128,7 +128,9 @@ test('all local landing assets and links are present', () => {
   }
   assert.ok(localRefs.size >= 4, 'expected local asset references')
   for (const path of localRefs) {
-    const file = join(root, path.slice(1))
+    const direct = join(root, path.slice(1))
+    const clean = join(root, `${path.slice(1)}.html`)
+    const file = existsSync(direct) ? direct : clean
     assert.ok(existsSync(file), `missing local asset ${path}`)
     assert.ok(statSync(file).size > 0, `empty local asset ${path}`)
   }
