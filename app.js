@@ -1,7 +1,26 @@
 (() => {
-  const year = String(new Date().getFullYear())
-  document.querySelectorAll('[data-current-year]').forEach((node) => {
-    node.textContent = year
+  const setCurrentYear = () => {
+    const year = String(new Date().getFullYear())
+    document.querySelectorAll('[data-current-year]').forEach((node) => {
+      if (node.textContent !== year) node.textContent = year
+    })
+  }
+
+  const scheduleYearRollover = () => {
+    const now = new Date()
+    const nextYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 1)
+    const delay = Math.max(1000, nextYear.getTime() - now.getTime())
+    window.setTimeout(() => {
+      setCurrentYear()
+      scheduleYearRollover()
+    }, delay)
+  }
+
+  setCurrentYear()
+  scheduleYearRollover()
+  window.addEventListener('focus', setCurrentYear)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) setCurrentYear()
   })
 
   const toggle = document.querySelector('.nav-toggle')

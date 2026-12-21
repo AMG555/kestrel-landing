@@ -58,6 +58,8 @@ test('every page has complete, unique SEO metadata and shared assets', () => {
     )
     assert.match(html, new RegExp(`<meta property="og:url" content="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
     assert.match(html, /<meta property="og:image" content="https:\/\/www\.kestrel\.run\.place\/og-image\.png"/)
+    assert.match(html, /<meta name="theme-color" content="#07090c" \/>/)
+    assert.match(html, /<meta name="color-scheme" content="dark" \/>/)
     assert.match(html, /<meta name="twitter:card" content="summary_large_image"/)
     assert.match(html, new RegExp(`<meta name="twitter:url" content="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
     assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/kestrel\.svg"/)
@@ -118,6 +120,9 @@ test('current-year placeholder is updated by app.js on every page', () => {
   const app = read('app.js')
   assert.match(app, /new Date\(\)\.getFullYear\(\)/)
   assert.match(app, /querySelectorAll\('\[data-current-year\]'\)/)
+  assert.match(app, /scheduleYearRollover/)
+  assert.match(app, /visibilitychange/)
+  assert.match(app, /addEventListener\('focus', setCurrentYear\)/)
   for (const file of pageFiles) {
     assert.match(read(file), /© <span data-current-year>2026<\/span> Kestrel Contributors/, `${file}: missing dynamic year`)
   }
