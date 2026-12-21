@@ -1,0 +1,27 @@
+{
+  "name": "Kestrel — Open-Source Self-Hosted AI Pentest Workbench",
+  "short_name": "Kestrel",
+  "description": "Open-source, self-hosted AI penetration testing workbench: run your tools, enforce scope fail-closed, bind findings to SHA-256 evidence and export SARIF reports.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#f6f1e7",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/kestrel.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

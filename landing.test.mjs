@@ -41,7 +41,12 @@ test('landing page declares the canonical www.kestrel.run.place URL and metadata
   assert.match(html, /<meta property="og:image" content="https:\/\/www\.kestrel\.run\.place\/og-image\.png"/)
   assert.match(flat, /<meta property="og:image:alt" content="[^"]+"/)
   assert.match(flat, /<meta name="twitter:card" content="summary_large_image"/)
+  assert.match(html, /<meta name="twitter:url" content="https:\/\/www\.kestrel\.run\.place\/"/)
   assert.match(html, /<meta name="twitter:image:alt" content="[^"]+"/)
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/kestrel\.svg"/)
+  assert.match(html, /<link rel="icon" type="image\/x-icon" href="\/favicon\.ico" sizes="[^"]+"/)
+  assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png"/)
+  assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest"/)
   assert.equal((html.match(/<h1\b/g) || []).length, 1)
   const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)[1]
   assert.ok(description.length >= 100 && description.length <= 170, `description length ${description.length}`)
@@ -131,6 +136,35 @@ test('all local landing assets and links are present', () => {
   assert.ok(existsSync(join(root, 'sitemap.xml')))
   assert.match(read('robots.txt'), /Sitemap: https:\/\/www\.kestrel\.run\.place\/sitemap\.xml/)
   assert.match(read('sitemap.xml'), /<loc>https:\/\/www\.kestrel\.run\.place\/<\/loc>/)
+  assert.match(read('sitemap.xml'), /<lastmod>2026-12-21<\/lastmod>/)
+
+  const manifest = JSON.parse(read('manifest.webmanifest'))
+  assert.equal(manifest.name, 'Kestrel — Open-Source Self-Hosted AI Pentest Workbench')
+  assert.equal(manifest.short_name, 'Kestrel')
+  assert.equal(manifest.start_url, '/')
+  assert.equal(manifest.scope, '/')
+  assert.equal(manifest.display, 'standalone')
+  assert.equal(manifest.theme_color, '#f6f1e7')
+  assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192' && icon.type === 'image/png'))
+  assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.type === 'image/png'))
+  assert.ok(manifest.icons.some((icon) => icon.type === 'image/svg+xml'))
+  for (const icon of manifest.icons) {
+    assert.ok(existsSync(join(root, icon.src.slice(1))), `missing manifest icon ${icon.src}`)
+    if (icon.type === 'image/png') {
+      const png = readFileSync(join(root, icon.src.slice(1)))
+      assert.equal(png.subarray(1, 4).toString(), 'PNG')
+      const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)]
+      assert.equal(`${width}x${height}`, icon.sizes)
+    }
+  }
+  for (const icon of ['favicon.ico', 'apple-touch-icon.png']) {
+    assert.ok(existsSync(join(root, icon)))
+    assert.ok(statSync(join(root, icon)).size > 0)
+  }
+  const touchIcon = readFileSync(join(root, 'apple-touch-icon.png'))
+  assert.equal(touchIcon.subarray(1, 4).toString(), 'PNG')
+  assert.equal(touchIcon.readUInt32BE(16), 180)
+  assert.equal(touchIcon.readUInt32BE(20), 180)
 })
 
 test('landing page stays self-contained and uses safe external links', () => {
@@ -160,4 +194,5 @@ test('landing page interactions reference real elements and headers are locked d
   assert.match(headers, /X-Content-Type-Options: nosniff/)
   assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/)
   assert.match(headers, /Strict-Transport-Security: max-age=31536000/)
+  assert.match(headers, /\/manifest\.webmanifest\s+Content-Type: application\/manifest\+json/)
 })
