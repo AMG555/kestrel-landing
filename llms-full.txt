@@ -5,7 +5,7 @@
 ## Home — https://www.kestrel.run.place/
 
 Open source · Self-hosted · Built for authorized testing
-AI pentesting that keeps the receipts.
+Authorized AI pentesting. Every claim checkable.
 Kestrel puts an AI agent to work with the tools you already trust, enforces the scope you define,
 and binds each finding to the output that proved it. Your models, your targets, your evidence —
 on your infrastructure.
